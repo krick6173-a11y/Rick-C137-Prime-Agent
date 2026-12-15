@@ -1,0 +1,8 @@
+{
+  "status": "dry_run_missing_token",
+  "zip": "proyectos/output_pack/gumroad_pack.zip",
+  "size": 10932,
+  "payment": "USDT_Binance_P2P_USD_KWD",
+  "price_usd": 199,
+  "next": "set GUMROAD_ACCESS_TOKEN secret"
+}
