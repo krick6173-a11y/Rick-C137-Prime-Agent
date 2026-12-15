@@ -1,8 +1,8 @@
 {
-  "crontab": null,
-  "termux_job_scheduler": "/data/data/com.termux/files/usr/bin/termux-job-scheduler",
   "primary": "github_actions_daily_9UTC",
+  "termux_job": "termux-job-scheduler_period_86400000ms",
   "fallback": "proyectos/scheduler_daemon.sh",
   "payment": "USDT_Binance_P2P_USD_KWD",
-  "total_queue": 120
+  "total_queue": 120,
+  "status": "registered_or_fallback_active"
 }
