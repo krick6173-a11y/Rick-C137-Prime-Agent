@@ -15,7 +15,7 @@ def main():
  os.makedirs(a.out,exist_ok=True); os.makedirs(a.web,exist_ok=True)
  allp=[]
  for n,d in NICHOS.items(): allp+=pack(n,d)
- data={'generated':datetime.datetime.utcnow().isoformat()+'Z','niches':NICHOS,'posts':allp,'platforms':['YouTube','TikTok','Instagram','Facebook'],'monetization':['AdSense/APS','Affiliate SaaS/Insurance','Digital products Gumroad']}
+ data={'generated':datetime.datetime.now(datetime.timezone.utc).isoformat()+'Z','niches':NICHOS,'posts':allp,'platforms':['YouTube','TikTok','Instagram','Facebook'],'monetization':['AdSense/APS','Affiliate SaaS/Insurance','Digital products Gumroad']}
  json.dump(data,open(os.path.join(a.out,'content_pack.json'),'w'),indent=2)
  with open(os.path.join(a.out,'schedule.csv'),'w',newline='') as f:
   w=csv.writer(f); w.writerow(['day','date','niche','platform','title','rpm'])
