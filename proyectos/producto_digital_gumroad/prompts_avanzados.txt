@@ -1,33 +1,55 @@
-HIGH RPM CONTENT EMPIRE - ADVANCED PROMPTS
-Use with any AI assistant. Replace brackets with your niche.
-## YouTube Viral
-1. Hook 3s + 3 mistakes + CTA: Give me a 30s hook about [topic] for US audience, then 3 mistakes and a soft CTA.
-2. Title generator: 10 titles about [topic], curiosity gap, no clickbait lies, under 60 characters.
-3. Script outline: 8 minute video, chapters, retention hooks every 90 seconds.
-4. Shorts repurpose: Turn this outline into 5 Shorts scripts, first line must stop the scroll.
-## TikTok / Reels
-5. Stop! + mistake + fix: 15 second script, start with Stop, one mistake, one fix.
-6. Myth busting: 3 myths about [topic] in Kuwait/US/UK, fast cuts, on-screen text.
-7. POV tutorial: Show the exact steps, no fluff, end with save this.
-## Instagram / Facebook
-8. Save this carousel: 8 slides, cover hook, value slides, final CTA to download guide.
-9. Caption writer: friendly, 150 words, question at the end to boost comments.
-10. Community post: poll idea plus follow-up post outline.
-## Blog SEO AdSense Safe
-11. Pillar article: 1500 words outline, H2/H3, search intent, FAQ schema ideas.
-12. Comparison post: [A] vs [B] for [audience], pricing table, verdict.
-13. Checklist post: printable checklist format, internal link suggestions.
-## Email and Sales
-14. Welcome email: deliver bonus, story, soft pitch for the pack.
-15. Launch email: problem, agitate, solution, price $27, guarantee note.
-16. Objection handler: 5 common objections and honest answers.
-## AdSense Safety Rules
-- Never promise guaranteed income or payouts
-- Add educational disclaimer on finance, legal and insurance
-- Use official sources and cite them
-- Human review before publishing
-## 30 Day Calendar Prompt
-17. Build a 30 day calendar for [niche], 3 posts per week, 5 shorts per week, assign hooks.
-18. Repurpose one pillar into: video, short, carousel, blog and email.
-19. Analyze winners: give me angles to double down based on CTR and RPM.
-20. Competitor teardown: find gaps in top 5 videos about [topic] and propose better angles.
+HIGH RPM CONTENT EMPIRE PACK - PROMPTS AVANZADOS
+Uso: copia, pega y reemplaza [NICHO], [AUDIENCIA], [PRODUCTO]
+============================================================
+1. TITULOS VIRALES US/UK
+Actua como estratega SEO. Genera 15 titulos para [NICHO] orientados a [AUDIENCIA] US/UK.
+Mezcla comparativas, costos reales, errores comunes y checklists. Sin clickbait enganoso.
+============================================================
+2. ARTICULO LARGO INSURANCE
+Escribe una guia en ingles sobre [TEMA] insurance para US/UK.
+Estructura: respuesta rapida, costo orientativo, comparativa, errores, checklist, FAQ, disclaimer.
+Tono claro, sin promesas de cobertura ni precios cerrados.
+============================================================
+3. ARTICULO LEGAL SEGURO
+Escribe una guia informativa en ingles sobre [TEMA] legal para [AUDIENCIA].
+Incluye documentos, pasos, tiempos orientativos y cuando consultar un abogado.
+Agrega disclaimer: informacion general, no asesoria legal.
+============================================================
+4. COMPARATIVA SAAS
+Crea una comparativa honesta de [PRODUCTO A] vs [PRODUCTO B] para freelancers.
+Tabla de precios, pros, contras, caso de uso real y recomendacion segun perfil.
+Incluye disclosure de afiliado.
+============================================================
+5. KUWAIT EXPATS GUIA PRACTICA
+Escribe una guia en ingles para expatriados en Kuwait sobre [TEMA].
+Pasos practicos, documentos, costos orientativos, tiempos y errores comunes.
+Tono util y directo, sin datos inventados.
+============================================================
+6. VIDEO CORTO 45 SEGUNDOS
+Guion para video corto sobre [TEMA] para [AUDIENCIA].
+Hook en 3 segundos, 3 puntos utiles, cierre con accion clara.
+Subtitulos sugeridos y texto en pantalla.
+============================================================
+7. HILO PARA REDES
+Convierte [TEMA] en un hilo de 8 posts para X/LinkedIn.
+Cada post aporta un dato accionable. Cierre con pregunta a la audiencia.
+============================================================
+8. LANDING DE AFILIADO
+Escribe copy de landing para [PRODUCTO] en [NICHO].
+Beneficio principal, 3 pruebas concretas, objeciones frecuentes, FAQ y disclosure.
+Sin garantias de ingresos ni resultados.
+============================================================
+9. EMAIL DE SECUENCIA
+Secuencia de 3 emails para presentar el pack a [AUDIENCIA].
+Email 1 problema, Email 2 sistema, Email 3 oferta y FAQ.
+Asuntos cortos y claros.
+============================================================
+10. REUTILIZAR CONTENIDO GANADOR
+Toma este articulo y crea: 1 video corto, 1 hilo, 1 carrusel y 1 email.
+Mantiene el mismo angulo ganador. Adapta formato, no cambies la promesa.
+============================================================
+REGLAS PARA TODOS LOS PROMPTS
+- Ingles orientado a US/UK salvo nicho Kuwait expats.
+- Sin garantias de ingresos, ventas ni RPM.
+- Disclaimer en legal, finanzas y seguros.
+- Disclosure de afiliado cuando haya enlaces comerciales.
