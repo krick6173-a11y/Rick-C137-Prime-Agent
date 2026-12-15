@@ -1,33 +1,52 @@
-import os,json,csv,datetime,argparse
-NICHOS={
- 'insurance':{'rpm':'$15-40','audience':'US/UK','temas':['Car insurance mistakes costing US drivers','Home insurance claim denied: 5 real reasons','Life insurance scams to avoid in 2025'],'kw':'car insurance US,home insurance claim,life insurance tips'},
- 'legal':{'rpm':'$20-45','audience':'US/UK','temas':['Small claims court mistakes that lose your case','Tenant rights US landlords hope you ignore','Contract clauses that quietly cost you thousands'],'kw':'small claims court,tenant rights US,contract law basics'},
- 'saas':{'rpm':'$12-35','audience':'US/UK','temas':['AI tools that replace expensive SaaS subscriptions','Best SaaS stack for freelancers in 2025','Software subscriptions silently wasting your money'],'kw':'best SaaS 2025,AI tools,software reviews'},
- 'finance':{'rpm':'$15-38','audience':'US/UK/Kuwait','temas':['Credit card mistakes costing Americans thousands','Retirement savings errors after 40 to fix now','Bank fees you can legally avoid today'],'kw':'personal finance US,credit card mistakes,retirement savings'}
+#!/usr/bin/env python3
+import argparse, json, os
+NICHES = {
+ 'insurance': {'rpm': '25-45 USD', 'audience': 'US UK', 'keywords': ['life insurance quotes','health insurance cost','travel insurance comparison','pet insurance worth it','insurance checklist'], 'titles': ['Life Insurance in Your 30s: What US Buyers Search First','Health Insurance Cost in the US: Real Ranges Explained','Travel Insurance Comparison for UK Holidaymakers','Pet Insurance Worth It? Honest Cost Breakdown','7 Insurance Mistakes That Cost You Money']},
+ 'legal': {'rpm': '20-40 USD', 'audience': 'US UK', 'keywords': ['freelance contract template','visa sponsorship basics','tenant rights guide','small business legal basics','legal checklist'], 'titles': ['Freelance Contract Essentials for UK Creators','Visa Sponsorship Basics: Documents You Need','Tenant Rights Checklist Before You Sign','Small Business Legal Basics in Plain English','When to Hire a Lawyer: Clear Signals']},
+ 'finance': {'rpm': '20-38 USD', 'audience': 'US UK', 'keywords': ['budgeting apps','credit cards beginners','emergency fund guide','investing basics','finance fees comparison'], 'titles': ['Budgeting Apps Compared for Beginners','Credit Cards for Beginners: Fees Explained','Emergency Fund: How Much Is Enough','Investing Basics Without the Hype','5 Finance Fees That Quietly Drain You']},
+ 'saas': {'rpm': '30-60 USD', 'audience': 'US UK B2B', 'keywords': ['best crm freelancers','saas alternatives','crm pricing comparison','workflow automation tools','saas review'], 'titles': ['Best CRM for Freelancers in 2026','Top Alternatives to Popular SaaS Tools','CRM Pricing Comparison: What You Really Pay','Workflow Automation Tools That Save Hours','Honest SaaS Review: Pros, Cons and Who It Fits']},
+ 'kuwait': {'rpm': '15-35 USD', 'audience': 'Kuwait expats', 'keywords': ['jobs in kuwait english','cost of living kuwait','housing areas kuwait','bank account kuwait expat','schools in kuwait'], 'titles': ['Jobs in Kuwait for English Speakers','Cost of Living in Kuwait: Realistic Breakdown','Best Housing Areas for Expats in Kuwait','Opening a Bank Account in Kuwait as an Expat','Schools in Kuwait: What Parents Ask First']}
 }
-def pack(n,d):
- items=[]
- for t in d['temas']:
-  items.append({'niche':n,'rpm':d['rpm'],'audience':d['audience'],'title_yt':t+' | Money Mistakes to Avoid','desc_yt':t+'. Practical guide for US/UK audience. Not financial or legal advice.','tags':d['kw'].split(','),'tiktok_hook':'Stop! '+t,'tiktok_script':'Hook 3s: '+t+'. Point 1, point 2, point 3. CTA: follow for money tips.','ig_caption':t+' Save this. #money #finance','fb_post':t+' - full breakdown in comments.','cta':'Follow for daily US/UK money guides.'})
- return items
+def build(niche):
+ info = NICHES[niche]
+ lines = []
+ lines.append('# Viral Content Pack - ' + niche)
+ lines.append('Audience: ' + info['audience'])
+ lines.append('Estimated RPM range: ' + info['rpm'])
+ lines.append('')
+ lines.append('## Keywords')
+ for k in info['keywords']:
+  lines.append('- ' + k)
+ lines.append('')
+ lines.append('## Titles')
+ for t in info['titles']:
+  lines.append('- ' + t)
+ lines.append('')
+ lines.append('## Outline')
+ lines.append('1. Quick answer for busy readers')
+ lines.append('2. Real costs and requirements')
+ lines.append('3. Comparison table')
+ lines.append('4. Common mistakes to avoid')
+ lines.append('5. Checklist before you start')
+ lines.append('6. FAQ')
+ lines.append('7. Disclaimer and affiliate disclosure')
+ lines.append('')
+ lines.append('## Next step')
+ lines.append('Publish one long piece, derive 3 short pieces, measure CTR and conversions, then duplicate the winner.')
+ return chr(10).join(lines) + chr(10)
 def main():
- ap=argparse.ArgumentParser(); ap.add_argument('--out',default='proyectos/output_pack'); ap.add_argument('--web',default='proyectos/web_aps'); a=ap.parse_args()
- os.makedirs(a.out,exist_ok=True); os.makedirs(a.web,exist_ok=True)
- allp=[]
- for n,d in NICHOS.items(): allp+=pack(n,d)
- data={'generated':datetime.datetime.now(datetime.timezone.utc).isoformat()+'Z','niches':NICHOS,'posts':allp,'platforms':['YouTube','TikTok','Instagram','Facebook'],'monetization':['AdSense/APS','Affiliate SaaS/Insurance','Digital products Gumroad']}
- json.dump(data,open(os.path.join(a.out,'content_pack.json'),'w'),indent=2)
- with open(os.path.join(a.out,'schedule.csv'),'w',newline='') as f:
-  w=csv.writer(f); w.writerow(['day','date','niche','platform','title','rpm'])
-  day=datetime.date.today()
-  for i,p in enumerate(allp*2):
-   w.writerow([i+1,(day+datetime.timedelta(days=i)).isoformat(),p['niche'],['YouTube','TikTok','Instagram','Facebook'][i%4],p['title_yt'],p['rpm']])
- cards=''.join(['<article><h2>'+p['title_yt']+'</h2><p>'+p['desc_yt']+'</p><span>'+p['niche'].upper()+' RPM '+p['rpm']+'</span></article>' for p in allp])
- html='<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content=width=device-width,initial-scale=1><title>Money Guides US/UK - Insurance Legal Finance SaaS</title><meta name=description content=High-value English guides on insurance, legal rights, finance and SaaS for US/UK readers.><script async src=https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXX></script></head><body><header><h1>Money Guides US/UK</h1><p>Insurance, Legal, Finance and SaaS explained simply.</p></header><ins class=adsbygoogle style=display:block data-ad-client=ca-pub-XXXX data-ad-slot=1111111111 data-ad-format=auto></ins><main>'+cards+'</main><footer><p>Educational content only. Not financial, legal or insurance advice. Privacy: we use cookies for ads/analytics.</p></footer><script>(adsbygoogle=window.adsbygoogle||[]).push({})</script></body></html>'
- open(os.path.join(a.web,'index.html'),'w').write(html)
- open(os.path.join(a.web,'robots.txt'),'w').write('User-agent: * Allow: /')
- open(os.path.join(a.web,'sitemap.xml'),'w').write('<?xml version=1.0 encoding=UTF-8?><urlset xmlns=http://www.sitemaps.org/schemas/sitemap/0.9><url><loc>https://example.com/</loc></url></urlset>')
- wf={'name':'UK High RPM Viral Pipeline','nodes':[{'parameters':{'rule':{'interval':[{'field':'days','daysInterval':1}]}},'name':'Schedule Daily','type':'n8n-nodes-base.scheduleTrigger','typeVersion':1,'position':[240,300]},{'parameters':{'command':'cd ~/agente && python3 proyectos/pipeline_viral.py'},'name':'Generate Content Pack','type':'n8n-nodes-base.executeCommand','typeVersion':1,'position':[460,300]},{'parameters':{'url':'https://example.com/webhook-upload','method':'POST','body':'={{ JSON.stringify($json) }}'},'name':'Upload Queue Webhook','type':'n8n-nodes-base.httpRequest','typeVersion':4,'position':[680,300]},{'parameters':{'chatId':'=REPLACE_WITH_CHAT_ID','text':'UK pipeline pack generated: check output_pack/content_pack.json'},'name':'Notify Telegram','type':'n8n-nodes-base.telegram','typeVersion':1,'position':[900,300]}],'connections':{'Schedule Daily':{'main':[[{'node':'Generate Content Pack','type':'main','index':0}]]},'Generate Content Pack':{'main':[[{'node':'Upload Queue Webhook','type':'main','index':0}]]},'Upload Queue Webhook':{'main':[[{'node':'Notify Telegram','type':'main','index':0}]]}},'settings':{'timezone':'Europe/London'},'active':False}
- json.dump(wf,open('proyectos/workflow_uk_monetization.json','w'),indent=2)
- print('OK posts',len(allp),'out',a.out,'web',a.web)
-if __name__=='__main__': main()
+ p = argparse.ArgumentParser()
+ p.add_argument('--nicho', required=True)
+ p.add_argument('--out', required=True)
+ args = p.parse_args()
+ if args.nicho not in NICHES:
+  raise SystemExit('nicho invalido: ' + args.nicho + ' validos: ' + ', '.join(sorted(NICHES.keys())))
+ os.makedirs(args.out, exist_ok=True)
+ content = build(args.nicho)
+ open(os.path.join(args.out, 'content_pack.md'), 'w', encoding='utf-8').write(content)
+ open(os.path.join(args.out, 'titles.txt'), 'w', encoding='utf-8').write(chr(10).join(NICHES[args.nicho]['titles']) + chr(10))
+ meta = {'niche': args.nicho, 'rpm_estimado': NICHES[args.nicho]['rpm'], 'audience': NICHES[args.nicho]['audience'], 'keywords': NICHES[args.nicho]['keywords']}
+ open(os.path.join(args.out, 'metadata.json'), 'w', encoding='utf-8').write(json.dumps(meta, indent=2))
+ print('OK ' + args.nicho + ' -> ' + args.out)
+if __name__ == '__main__':
+ main()
