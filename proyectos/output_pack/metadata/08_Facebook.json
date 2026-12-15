@@ -1,0 +1,19 @@
+{
+  "id": 8,
+  "title": "Best SaaS stack for freelancers in 2025 | Money Mistakes to Avoid",
+  "platform": "Facebook",
+  "niche": "saas",
+  "rpm": "$15-38",
+  "file": "proyectos/output_pack/videos/08_Facebook_Best_SaaS_stack_for_freelancers_in_2025_Money_Mi.mp4",
+  "storyboard": "proyectos/output_pack/videos/08_Facebook_Best_SaaS_stack_for_freelancers_in_2025_Money_Mi.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Best SaaS stack for freelancers in 2025 | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

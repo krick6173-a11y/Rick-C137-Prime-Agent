@@ -1,0 +1,19 @@
+{
+  "id": 12,
+  "title": "Bank fees you can legally avoid today | Money Mistakes to Avoid",
+  "platform": "Facebook",
+  "niche": "finance",
+  "rpm": "$15-38",
+  "file": "proyectos/output_pack/videos/12_Facebook_Bank_fees_you_can_legally_avoid_today_Money_Mist.mp4",
+  "storyboard": "proyectos/output_pack/videos/12_Facebook_Bank_fees_you_can_legally_avoid_today_Money_Mist.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Bank fees you can legally avoid today | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

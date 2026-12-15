@@ -1,0 +1,19 @@
+{
+  "id": 7,
+  "title": "AI tools that replace expensive SaaS subscriptions | Money Mistakes to Avoid",
+  "platform": "Instagram",
+  "niche": "saas",
+  "rpm": "$12-35",
+  "file": "proyectos/output_pack/videos/07_Instagram_AI_tools_that_replace_expensive_SaaS_subscriptio.mp4",
+  "storyboard": "proyectos/output_pack/videos/07_Instagram_AI_tools_that_replace_expensive_SaaS_subscriptio.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "AI tools that replace expensive SaaS subscriptions | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

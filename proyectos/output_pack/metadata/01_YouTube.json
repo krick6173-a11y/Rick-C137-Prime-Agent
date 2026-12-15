@@ -1,15 +1,19 @@
 {
-  "title": "Untitled",
+  "id": 1,
+  "title": "Car insurance mistakes costing US drivers | Money Mistakes to Avoid",
   "platform": "YouTube",
   "niche": "insurance",
   "rpm": "$15-40",
-  "file": "proyectos/output_pack/videos/01_YouTube_Untitled.mp4",
+  "file": "proyectos/output_pack/videos/01_YouTube_Car_insurance_mistakes_costing_US_drivers_Money.mp4",
+  "storyboard": "proyectos/output_pack/videos/01_YouTube_Car_insurance_mistakes_costing_US_drivers_Money.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
   "status": "DRY_RUN",
   "needs": [
     "YOUTUBE_ACCESS_TOKEN",
     "TIKTOK_ACCESS_TOKEN",
     "META_ACCESS_TOKEN"
   ],
-  "description": "Untitled #money #finance #insurance #usa #uk",
-  "cta": "Follow Money Mistakes to Avoid"
+  "description": "Car insurance mistakes costing US drivers | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
 }

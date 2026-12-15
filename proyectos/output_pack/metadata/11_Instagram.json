@@ -1,0 +1,19 @@
+{
+  "id": 11,
+  "title": "Retirement savings errors after 40 to fix now | Money Mistakes to Avoid",
+  "platform": "Instagram",
+  "niche": "finance",
+  "rpm": "$12-35",
+  "file": "proyectos/output_pack/videos/11_Instagram_Retirement_savings_errors_after_40_to_fix_now_Mo.mp4",
+  "storyboard": "proyectos/output_pack/videos/11_Instagram_Retirement_savings_errors_after_40_to_fix_now_Mo.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Retirement savings errors after 40 to fix now | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

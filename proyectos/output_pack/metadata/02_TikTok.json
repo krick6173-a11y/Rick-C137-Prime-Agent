@@ -1,0 +1,19 @@
+{
+  "id": 2,
+  "title": "Home insurance claim denied: 5 real reasons | Money Mistakes to Avoid",
+  "platform": "TikTok",
+  "niche": "insurance",
+  "rpm": "$15-40",
+  "file": "proyectos/output_pack/videos/02_TikTok_Home_insurance_claim_denied_5_real_reasons_Money.mp4",
+  "storyboard": "proyectos/output_pack/videos/02_TikTok_Home_insurance_claim_denied_5_real_reasons_Money.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Home insurance claim denied: 5 real reasons | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

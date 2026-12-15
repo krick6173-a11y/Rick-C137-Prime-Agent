@@ -1,0 +1,19 @@
+{
+  "id": 4,
+  "title": "Small claims court mistakes that lose your case | Money Mistakes to Avoid",
+  "platform": "Facebook",
+  "niche": "legal",
+  "rpm": "$15-38",
+  "file": "proyectos/output_pack/videos/04_Facebook_Small_claims_court_mistakes_that_lose_your_case.mp4",
+  "storyboard": "proyectos/output_pack/videos/04_Facebook_Small_claims_court_mistakes_that_lose_your_case.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Small claims court mistakes that lose your case | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

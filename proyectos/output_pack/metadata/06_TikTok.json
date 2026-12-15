@@ -1,0 +1,19 @@
+{
+  "id": 6,
+  "title": "Contract clauses that quietly cost you thousands | Money Mistakes to Avoid",
+  "platform": "TikTok",
+  "niche": "legal",
+  "rpm": "$15-40",
+  "file": "proyectos/output_pack/videos/06_TikTok_Contract_clauses_that_quietly_cost_you_thousands.mp4",
+  "storyboard": "proyectos/output_pack/videos/06_TikTok_Contract_clauses_that_quietly_cost_you_thousands.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Contract clauses that quietly cost you thousands | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

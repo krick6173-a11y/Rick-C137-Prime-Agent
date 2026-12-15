@@ -1,15 +1,19 @@
 {
-  "title": "Untitled",
+  "id": 9,
+  "title": "Software subscriptions silently wasting your money | Money Mistakes to Avoid",
   "platform": "YouTube",
   "niche": "saas",
-  "rpm": "$12-35",
-  "file": "proyectos/output_pack/videos/09_YouTube_Untitled.mp4",
+  "rpm": "$15-40",
+  "file": "proyectos/output_pack/videos/09_YouTube_Software_subscriptions_silently_wasting_your_mon.mp4",
+  "storyboard": "proyectos/output_pack/videos/09_YouTube_Software_subscriptions_silently_wasting_your_mon.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
   "status": "DRY_RUN",
   "needs": [
     "YOUTUBE_ACCESS_TOKEN",
     "TIKTOK_ACCESS_TOKEN",
     "META_ACCESS_TOKEN"
   ],
-  "description": "Untitled #money #finance #insurance #usa #uk",
-  "cta": "Follow Money Mistakes to Avoid"
+  "description": "Software subscriptions silently wasting your money | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
 }

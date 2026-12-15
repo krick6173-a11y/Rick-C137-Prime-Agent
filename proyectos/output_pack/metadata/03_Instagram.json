@@ -1,0 +1,19 @@
+{
+  "id": 3,
+  "title": "Life insurance scams to avoid in 2025 | Money Mistakes to Avoid",
+  "platform": "Instagram",
+  "niche": "insurance",
+  "rpm": "$12-35",
+  "file": "proyectos/output_pack/videos/03_Instagram_Life_insurance_scams_to_avoid_in_2025_Money_Mist.mp4",
+  "storyboard": "proyectos/output_pack/videos/03_Instagram_Life_insurance_scams_to_avoid_in_2025_Money_Mist.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Life insurance scams to avoid in 2025 | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
+}

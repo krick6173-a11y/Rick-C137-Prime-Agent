@@ -1,15 +1,19 @@
 {
-  "title": "Untitled",
+  "id": 5,
+  "title": "Tenant rights US landlords hope you ignore | Money Mistakes to Avoid",
   "platform": "YouTube",
   "niche": "legal",
-  "rpm": "$20-45",
-  "file": "proyectos/output_pack/videos/05_YouTube_Untitled.mp4",
+  "rpm": "$15-40",
+  "file": "proyectos/output_pack/videos/05_YouTube_Tenant_rights_US_landlords_hope_you_ignore_Money.mp4",
+  "storyboard": "proyectos/output_pack/videos/05_YouTube_Tenant_rights_US_landlords_hope_you_ignore_Money.storyboard.txt",
+  "hook": "Stop scrolling. This mistake costs Americans thousands every year.",
+  "cta": "Follow Money Mistakes to Avoid for daily US and UK money tips.",
   "status": "DRY_RUN",
   "needs": [
     "YOUTUBE_ACCESS_TOKEN",
     "TIKTOK_ACCESS_TOKEN",
     "META_ACCESS_TOKEN"
   ],
-  "description": "Untitled #money #finance #insurance #usa #uk",
-  "cta": "Follow Money Mistakes to Avoid"
+  "description": "Tenant rights US landlords hope you ignore | Money Mistakes to Avoid #money #finance #insurance #usa #uk #kuwait",
+  "monetization": "USD/KWD via Binance USDT P2P, Gumroad, AdSense"
 }

@@ -1,3 +1,5 @@
-# Monetizacion USD/KWD USDT
-Cobro Binance P2P USDT Bolivia, Gumroad USD, AdSense RPM 15-40 US/UK Insurance Legal SaaS Finance.
-Pasos: verificar Binance, activar P2P, recibir USDT, vender BOB P2P verificado.
+# Monetizacion USD KWD USDT
+- Audiencia US UK Kuwait alto RPM Insurance Legal SaaS Finance 12-40 USD
+- Cobro Binance P2P USDT Bolivia, Gumroad USD, AdSense
+- Kuwait: CPM alto, pagos USDT sin friccion bancaria local
+- Pasos: KYC Binance, activar P2P, recibir USDT, vender BOB P2P verificado, registrar impuestos
