@@ -1,0 +1,21 @@
+{
+  "paso": 33,
+  "zip_entries": 20,
+  "has_listing": true,
+  "has_landing": true,
+  "videos": 12,
+  "queue": 120,
+  "payment": {
+    "method": "Binance P2P",
+    "asset": "USDT",
+    "fiat": [
+      "USD",
+      "KWD"
+    ],
+    "price_usd": 199,
+    "price_kwd_approx": 61.69,
+    "delivery": "Gumroad tras confirmacion Binance P2P",
+    "security": "Nunca pedir seed ni clave privada"
+  },
+  "gumroad_status": "dry_run_missing_token"
+}
