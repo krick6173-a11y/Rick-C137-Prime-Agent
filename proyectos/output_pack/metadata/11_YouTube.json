@@ -1,0 +1,15 @@
+{
+  "title": "Untitled",
+  "platform": "YouTube",
+  "niche": "finance",
+  "rpm": "$15-38",
+  "file": "proyectos/output_pack/videos/11_YouTube_Untitled.mp4",
+  "status": "DRY_RUN",
+  "needs": [
+    "YOUTUBE_ACCESS_TOKEN",
+    "TIKTOK_ACCESS_TOKEN",
+    "META_ACCESS_TOKEN"
+  ],
+  "description": "Untitled #money #finance #insurance #usa #uk",
+  "cta": "Follow Money Mistakes to Avoid"
+}
