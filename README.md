@@ -1,12 +1,10 @@
-# Rick C-137 + Prime (Agente Autónomo Multi-Dispositivo para Android)
+# Rick-C137-Prime-Agent
 
-Agente autónomo con voz única unificada, oído con corte automático a los 3 segundos de silencio, control visual y táctil en tiempo real (ADB + UIAutomator), guardián térmico/batería y soporte multi-modelo gratuito (Groq, OpenRouter, NVIDIA).
+Sistema automatico videos US/UK alto RPM: YouTube TikTok Instagram Facebook.
+Niches: Insurance Legal SaaS Finance Credit Mortgage.
+Cobro: USDT Binance P2P USD/KWD.
 
-## Llamado a la Comunidad (Mejoras Multi-Dispositivo)
-Este código está abierto para que desarrolladores y entusiastas mejoren los detalles y adapten la compatibilidad de resolución, audio y ADB a cualquier teléfono Android. ¡Pull Requests y mejoras son bienvenidas!
-
-## Instalación rápida en cualquier Android
-1. Instala **Termux**, **Termux:API** y **Termux:Widget** desde F-Droid.
-2. Clona este repositorio en `~/agente`.
-3. Renombra `.env.example` a `.env` y agrega tus API keys gratuitas.
-4. Conecta Depuración Inalámbrica (`bash puerto.sh`) y arranca con `python3 -u cerebro.py`.
+Scripts: pipeline_viral.py uploader_multipost.py platform_uploaders.py monetization_tracker.py dashboard.py master_system.py audit_final.py
+Salida: proyectos/output_pack/videos metadata dashboard.html content_calendar_30d.csv gumroad_pack.zip
+Uso: python3 proyectos/master_system.py && python3 proyectos/dashboard.py && python3 proyectos/audit_final.py
+Tokens reales en .env, nunca en GitHub.
