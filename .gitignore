@@ -1,0 +1,8 @@
+.env
+*.wav
+*.mp3
+*.log
+__pycache__/
+memoria_rick.txt
+respaldos/
+trabajo/
