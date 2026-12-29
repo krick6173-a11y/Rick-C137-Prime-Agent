@@ -9,7 +9,7 @@ ENV_F = D + "/.env"
 PUENTE = D + "/puente_gemini.txt"
 HIST_CHAT = D + "/trabajo/chat_live.json"
 BTN = "am startservice --user 0 -n com.termux/com.termux.app.RunCommandService -a com.termux.RUN_COMMAND --es com.termux.RUN_COMMAND_PATH '/data/data/com.termux/files/home/agente/hablar_ahora.sh' --ez com.termux.RUN_COMMAND_BACKGROUND true"
-MODELO_GROQ = "llama-3.3-70b-versatile"
+MODELO_GROQ = "openai/gpt-oss-120b"
 
 def env():
     e = {}
