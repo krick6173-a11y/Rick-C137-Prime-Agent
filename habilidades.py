@@ -214,6 +214,78 @@ def alarma(hora, texto=""):
         return "No pude poner la alarma. Activa ADB o usa el reloj."
     return f"Alarma puesta a las {h:02d}:{mi:02d}."
 
+def _txt_limpio(t):
+    return re.sub(r"\s+", " ", (t or "")).strip()
+
+
+def _valor_dumpsys(linea):
+    v = linea.split("=", 1)[1].strip()
+    v = re.sub(r"^(?:String|CharSequence|SpannableString)\s*\(", "", v)
+    if v.endswith(")"):
+        v = v[:-1]
+    return _txt_limpio(v)
+
+
+def notificaciones():
+    """Lee las notificaciones visibles en la barra de estado."""
+    # 1) Termux:API (rapido, no necesita ADB)
+    try:
+        out = subprocess.check_output(["termux-notification-list"], stderr=subprocess.DEVNULL, timeout=10).decode("utf-8", errors="ignore")
+        lista = json.loads(out or "[]")
+        res = []
+        for n in lista[:15]:
+            t = _txt_limpio(n.get("title", ""))
+            c = _txt_limpio(n.get("content", ""))
+            if t and c:
+                res.append(f"{t}: {c}")
+            elif t or c:
+                res.append(t or c)
+        if res:
+            return " | ".join(res)[:1500]
+        return "No hay notificaciones ahora."
+    except Exception:
+        pass
+    # 2) ADB (respaldo)
+    raw = _adb("dumpsys notification --noredact")
+    if raw in ("ADB_ERR", "ADB_NO_CONECTADO"):
+        return "No pude leer las notificaciones. Activa el acceso a notificaciones de Termux:API en Ajustes, o conecta ADB."
+    res, t = [], ""
+    for l in raw.splitlines():
+        l = l.strip()
+        if "android.title=" in l:
+            t = _valor_dumpsys(l)
+        elif "android.text=" in l or "android.bigText=" in l:
+            c = _valor_dumpsys(l)
+            if t and c:
+                res.append(f"{t}: {c}")
+            elif t or c:
+                res.append(t or c)
+            t = ""
+    if res:
+        return " | ".join(res[:15])[:1500]
+    return "No pude leer las notificaciones. Da permiso de acceso a notificaciones a Termux:API en Ajustes."
+
+
+def panel_notificaciones(abrir="on"):
+    """Abre o cierra la barra de notificaciones (necesita ADB)."""
+    e = abrir.strip().lower() not in ("off", "cerrar", "0", "false", "no")
+    return _adb_txt(_adb("cmd statusbar expand-notifications" if e else "cmd statusbar collapse"))
+
+
+def pulsar_largo(x, y):
+    """Mantiene pulsado un punto de la pantalla (menu contextual)."""
+    return _adb_txt(_adb(f"input swipe {int(x)} {int(y)} {int(x)} {int(y)} 900"))
+
+
+def listar_apps(solo_instaladas=True):
+    """Lista paquetes instalados (por defecto solo los del usuario)."""
+    out = _adb("pm list packages -3" if solo_instaladas else "pm list packages")
+    if out in ("ADB_ERR", "ADB_NO_CONECTADO"):
+        return ADB_ERR
+    paq = [l.replace("package:", "").strip() for l in out.splitlines() if l.startswith("package:")]
+    return ", ".join(paq[:40]) if paq else "No hay apps para mostrar."
+
+
 def ejecutar_comando(cmd):
     """Ejecuta comandos en Termux o lanza scripts de ~/agente/habilidades/."""
     try:
