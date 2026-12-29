@@ -3,12 +3,27 @@ import os, subprocess, urllib.request, urllib.parse, re, json, xml.etree.Element
 BASE_DIR = "/data/data/com.termux/files/home/agente"
 ADB_ERR = "ADB no conectado. Activa la Depuración Inalámbrica en Ajustes de desarrollador."
 
+def _serial_real():
+    """Devuelve el serial del telefono real conectado (ignora emulador fantasma)."""
+    subprocess.run(["adb", "disconnect", "emulator-5554"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    out = subprocess.getoutput("adb devices")
+    for l in out.splitlines():
+        p = l.split()
+        if len(p) >= 2 and p[1] == "device" and not p[0].startswith("emulator-"):
+            prueba = subprocess.getoutput(f"adb -s {p[0]} shell echo ok").strip()
+            if "ok" in prueba:
+                return p[0]
+    return ""
+
+
 def _adb(cmd):
-    if "\tdevice" not in subprocess.getoutput("adb devices"):
+    s = _serial_real()
+    if not s:
         subprocess.run(["bash", BASE_DIR + "/auto_adb.sh"], stderr=subprocess.DEVNULL)
-    if "\tdevice" not in subprocess.getoutput("adb devices"):
+        s = _serial_real()
+    if not s:
         return "ADB_NO_CONECTADO"
-    return subprocess.getoutput(f"adb shell {cmd}")
+    return subprocess.getoutput(f"adb -s {s} shell {cmd}")
 
 
 def _limpiar_html(t):
