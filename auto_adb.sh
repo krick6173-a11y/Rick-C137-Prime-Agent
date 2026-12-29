@@ -3,8 +3,15 @@
 D="/data/data/com.termux/files/home/agente"
 adb disconnect emulator-5554 >/dev/null 2>&1
 
+serial_real() {
+    adb devices 2>/dev/null | awk 'NR>1 && $2=="device" && $1 !~ /^emulator-/ {print $1; exit}'
+}
+
 conectado() {
-    adb devices 2>/dev/null | grep -qE "^[^[:space:]]+[[:space:]]+device$"
+    local s
+    s=$(serial_real)
+    [ -z "$s" ] && return 1
+    timeout 6 adb -s "$s" shell echo ok 2>/dev/null | tr -d '\r' | grep -q "^ok$"
 }
 
 probar() {
