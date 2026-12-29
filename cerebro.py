@@ -12,6 +12,7 @@ HIST_CHAT = D + "/trabajo/chat_live.json"
 BTN = "bash /data/data/com.termux/files/home/agente/hablar_ahora.sh"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+MODELOS_OPENROUTER = ["openrouter/free"]
 MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
 def env():
@@ -82,7 +83,7 @@ def _pedir(url, key, mod, msgs, temp):
     req = urllib.request.Request(
         url,
         data=json.dumps(cuerpo).encode(),
-        headers={"Authorization": f"Bearer {key}", "User-Agent": "Mozilla/5.0", "Content-Type": "application/json", "HTTP-Referer": "https://localhost"}
+        headers={"Authorization": f"Bearer {key}", "User-Agent": "Mozilla/5.0", "Content-Type": "application/json", "HTTP-Referer": "https://rick.local", "X-Title": "Rick C137"}
     )
     try:
         raw = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="ignore")
@@ -99,13 +100,14 @@ def _pedir(url, key, mod, msgs, temp):
 
 def ia(msgs, e):
     proveedores = []
+    ok = e.get("OPENROUTER_API_KEY", "")
+    if ok:
+        for mod in MODELOS_OPENROUTER:
+            proveedores.append((OPENROUTER_URL, ok, mod))
     gk = e.get("GROQ_API_KEY", "")
     if gk:
         for mod in MODELOS_GROQ:
             proveedores.append((GROQ_URL, gk, mod))
-    ok = e.get("OPENROUTER_API_KEY", "")
-    if ok:
-        proveedores.append((OPENROUTER_URL, ok, "openrouter/free"))
     ultimo_err = "Sin llaves"
     for url, key, mod in proveedores:
         for temp in (0.2, None):
