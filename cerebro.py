@@ -11,7 +11,7 @@ PUENTE = D + "/puente_gemini.txt"
 HIST_CHAT = D + "/trabajo/chat_live.json"
 BTN = "bash /data/data/com.termux/files/home/agente/hablar_ahora.sh"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+OPENROUTER_URL = "https://openrouter.ai/openai/v1/chat/completions"
 MODELOS_OPENROUTER = ["openrouter/free", "z-ai/glm-5.3:free", "google/gemma-4-31b-it:free"]
 MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
@@ -143,6 +143,7 @@ SYS = (
     "- notificaciones (leer todas las notificaciones actuales)\n"
     "- panel_notificaciones:on|off (abrir o cerrar la barra de notificaciones)\n"
     "- tocar:x,y\n"
+    "- tocar_texto:texto (toca el elemento visible con ese texto, mas preciso)\n"
     "- pulsar:x,y (mantener pulsado)\n"
     "- deslizar:x1,y1,x2,y2\n"
     "- escribir:texto\n"
@@ -258,7 +259,7 @@ def msg_error(err):
 
 def hora_actual():
     """Hora real del telefono, usando su zona horaria (no la de Termux)."""
-    from datetime import datetime
+    from datetime import datetime, timedelta, timezone
     dias = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
     dt = None
@@ -374,6 +375,8 @@ def ejecutar_accion(acc):
     if tipo == "tocar" and "," in arg:
         x, y = arg.split(",", 1)
         return hab.tocar(x.strip(), y.strip())
+    if tipo in ("tocar_texto", "tocartexto", "tocar texto"):
+        return hab.tocar_texto(arg)
     if tipo in ("pulsar", "pulsar_largo") and "," in arg:
         x, y = arg.split(",", 1)
         return hab.pulsar_largo(x.strip(), y.strip())
