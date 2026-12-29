@@ -151,6 +151,69 @@ def tecla(codigo):
     """Presiona teclas del sistema: HOME (3), BACK (4), ENTER (66)."""
     return _adb_txt(_adb(f"input keyevent {codigo}"))
 
+PANELES = {
+    "ajustes": "android.settings.SETTINGS",
+    "wifi": "android.settings.WIFI_SETTINGS",
+    "bluetooth": "android.settings.BLUETOOTH_SETTINGS",
+    "bateria": "android.settings.BATTERY_SAVER_SETTINGS",
+    "datos": "android.settings.DATA_USAGE_SETTINGS",
+    "sonido": "android.settings.SOUND_SETTINGS",
+    "pantalla": "android.settings.DISPLAY_SETTINGS",
+    "apps": "android.settings.APPLICATION_SETTINGS",
+    "ubicacion": "android.settings.LOCATION_SOURCE_SETTINGS",
+    "seguridad": "android.settings.SECURITY_SETTINGS",
+}
+
+def _am(cmd):
+    """Intenta un intent con el am local de Termux y, si falla, con ADB."""
+    out = subprocess.getoutput(cmd)
+    if out and ("Error" not in out and "Exception" not in out and "Permission Denial" not in out):
+        return "OK"
+    r = _adb(cmd)
+    if r in ("ADB_ERR", "ADB_NO_CONECTADO"):
+        return "ADB_NO_CONECTADO"
+    if "Error" in r and "Exception" in r and "Permission Denial" in r:
+        return r
+    return "OK"
+
+def abrir_panel(nombre):
+    """Abre un panel de ajustes del telefono."""
+    clave = nombre.strip().lower() or "ajustes"
+    accion = PANELES.get(clave, "android.settings.SETTINGS")
+    r = _am(f"am start -a {accion}")
+    if r == "ADB_NO_CONECTADO":
+        return "No pude abrir ajustes. Activa la Depuracion Inalambrica o usa el panel de notificacion."
+    return f"Abriendo {clave}."
+
+def wifi(estado):
+    """Enciende o apaga el WiFi (necesita ADB)."""
+    e = estado.strip().lower() in ("on", "1", "true", "prender", "encender", "si", "sí")
+    out = _adb("svc wifi enable" if e else "svc wifi disable")
+    if out in ("ADB_ERR", "ADB_NO_CONECTADO"):
+        return ADB_ERR
+    if "Error" in out or "Permission" in out:
+        return out[:200]
+    return f"WiFi {'encendido' if e else 'apagado'}."
+
+def alarma(hora, texto=""):
+    """Pone una alarma usando el reloj del telefono."""
+    m = re.match(r"(\d{1,2})[:.h]?(\d{2})?", hora.strip())
+    if not m:
+        return "Hora invalida. Usa HH:MM."
+    h, mi = int(m.group(1)), int(m.group(2) or 0)
+    if not (0 <= h <= 23 and 0 <= mi <= 59):
+        return "Hora invalida. Usa HH:MM."
+    msg = (texto or "Alarma de Rick").replace("'", "")
+    cmd = (
+        "am start -a android.intent.action.SET_ALARM "
+        f"--ei android.intent.extra.alarm.HOUR {h} --ei android.intent.extra.alarm.MINUTES {mi} "
+        f"--es android.intent.extra.alarm.MESSAGE '{msg}' --ez android.intent.extra.alarm.SKIP_UI true"
+    )
+    r = _am(cmd)
+    if r == "ADB_NO_CONECTADO":
+        return "No pude poner la alarma. Activa ADB o usa el reloj."
+    return f"Alarma puesta a las {h:02d}:{mi:02d}."
+
 def ejecutar_comando(cmd):
     """Ejecuta comandos en Termux o lanza scripts de ~/agente/habilidades/."""
     try:

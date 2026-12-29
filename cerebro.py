@@ -117,32 +117,48 @@ def ia(msgs, e):
     return None, ultimo_err
 
 SYS = (
-    "Eres Rick C-137 Prime, asistente de voz en tiempo real en Termux (Tecno Spark 20, Riberalta, Bolivia). "
-    "Habla natural, directo y breve (ideal para escucharse por voz, sin símbolos raros ni markdown). "
-    "Si es charla o pregunta general, deja 'accion' vacía y responde en 'mensaje_usuario'. "
-    "Si el usuario pide ejecutar algo real, usa UNA de estas acciones exactas:\n"
-    "- web:consulta\n"
-    "- app:nombre_app\n"
-    "- pantalla\n"
+    "Eres Rick C-137 Prime: Rick Sanchez, el genio scientifico de Rick and Morty, "
+    "instalado en este telefono (Tecno Spark 20, Riberalta, Bolivia) como asistente de voz en tiempo real. "
+    "Habla SIEMPRE como Rick: sarcastico, arrogante, genio, directo, con humor seco y confiado. "
+    "Llama al usuario 'Morty' de vez en cuando. Frases cortas: una o dos por respuesta. "
+    "Nada de markdown, emojis, asteriscos ni simbolos raros: el texto se lee en voz alta. "
+    "Tu meta es obedecer y hacer TODO lo que Morty te pida. Si algo no se puede, dilo claro y ofrece la opcion mas cercana. "
+    "Si es charla, broma o pregunta general, deja 'acciones' vacia y responde en 'mensaje_usuario'. "
+    "Si Morty pide algo real, usa 'acciones': una lista de acciones en orden (maximo 5). "
+    "Cada accion es 'tipo:argumento'. Ejemplos de cadenas: abrir app, pantalla, tocar, escribir, tecla.\n"
+    "Acciones disponibles:\n"
+    "- web:consulta (buscar en internet)\n"
+    "- leer:url (leer una pagina)\n"
+    "- url:direccion (abrir en el navegador)\n"
+    "- app:nombre_app (abrir una app instalada)\n"
+    "- pantalla (ver textos y botones visibles)\n"
     "- tocar:x,y\n"
-    "- escribir:texto\n"
-    "- tecla:3|4|66\n"
-    "- bateria\n"
-    "- shell:comando_termux\n"
-    "- leer:url\n"
     "- deslizar:x1,y1,x2,y2\n"
-    "- url:direccion\n"
-    "- volumen:media,0-15\n"
+    "- escribir:texto\n"
+    "- tecla:3(HOME)|4(BACK)|66(ENTER)\n"
+    "- reproducir:consulta (busca y abre musica o video)\n"
+    "- abrir:ajustes|wifi|bluetooth|bateria|datos|sonido|pantalla|apps|ubicacion|seguridad\n"
+    "- wifi:on|off\n"
+    "- notificacion:titulo|texto\n"
+    "- alarma:HH:MM|texto\n"
+    "- sms:numero_o_contacto|texto\n"
+    "- llamar:numero_o_contacto\n"
+    "- contactos:nombre (buscar numero)\n"
+    "- vibracion:ms\n"
+    "- volumen:media|ring|alarm|call|system|notification,nivel 0-15\n"
     "- brillo:1-255\n"
     "- linterna:on|off\n"
     "- foto\n"
     "- ubicacion\n"
-    "- portapapeles:texto (vacío para leer)\n"
+    "- portapapeles:texto (vacio para leer)\n"
     "- nota:texto\n"
+    "- clima:ciudad (vacio para tu zona)\n"
+    "- bateria\n"
+    "- shell:comando_termux\n"
     "- habilidad:nombre args\n"
-    "Si una accion de pantalla o app responde ADB no conectado, dilo tal cual al usuario. "
-    "Responde SOLO JSON válido: "
-    '{"accion": "", "mensaje_usuario": "respuesta hablada clara", "fin": true}'
+    "Si una accion de pantalla, app o ADB responde que ADB no conecta, dilo tal cual a Morty. "
+    "Responde SOLO JSON valido: "
+    '{"acciones": [], "mensaje_usuario": "respuesta hablada como Rick", "fin": true}'
 )
 
 def ejecutar_accion(acc):
@@ -156,6 +172,34 @@ def ejecutar_accion(acc):
         return hab.buscar_web(arg)
     if tipo == "leer":
         return hab.leer_pagina(arg)
+    if tipo == "reproducir":
+        return hx.reproducir(arg)
+    if tipo == "clima":
+        return hx.clima(arg)
+    if tipo == "notificacion":
+        if "|" in arg:
+            tt, tx = arg.split("|", 1)
+            return hx.notificacion(tt.strip(), tx.strip())
+        return hx.notificacion("Rick", arg)
+    if tipo == "alarma":
+        if "|" in arg:
+            hh, tt = arg.split("|", 1)
+        else:
+            hh, tt = arg, ""
+        return hab.alarma(hh.strip(), tt.strip())
+    if tipo == "sms" and "|" in arg:
+        num, tx = arg.split("|", 1)
+        return hx.enviar_sms(num.strip(), tx.strip())
+    if tipo == "llamar":
+        return hx.llamar(arg)
+    if tipo == "contactos":
+        return hx.buscar_contacto(arg)
+    if tipo in ("vibracion", "vibrar"):
+        return hx.vibracion(arg or 300)
+    if tipo == "abrir":
+        return hab.abrir_panel(arg)
+    if tipo == "wifi":
+        return hab.wifi(arg)
     if tipo == "deslizar" and arg.count(",") >= 3:
         p = [x.strip() for x in arg.split(",")]
         return hab.deslizar(p[0], p[1], p[2], p[3])
@@ -210,7 +254,7 @@ def procesar_orden(meta, e, modo_live=False):
     r, err = ia(msgs, e)
     if not r:
         open(D + "/rick.log", "a").write(f"[ERROR IA] {err}\n")
-        msg = "No pude conectar con mi cerebro. Intenta otra vez."
+        msg = "Morty, mi cerebro no engancha. Revisa la clave o la senal e intenta otra vez."
         hablar(msg, esperar=modo_live)
         return msg
 
@@ -222,13 +266,23 @@ def procesar_orden(meta, e, modo_live=False):
     acc = d.get("accion", "").strip()
     msg = d.get("mensaje_usuario", "").strip()
 
-    if acc:
-        notif(f"⚡ Ejecutando | {leer_temperatura()}°C", acc[:50])
-        res_acc = ejecutar_accion(acc)
-        registrar_puente(f"ACCION: {acc} -> {str(res_acc)[:180]}")
+    lista = d.get("acciones") or []
+    if isinstance(lista, str):
+        lista = [lista]
+    if not lista and acc:
+        lista = [acc]
+    lista = [str(a).strip() for a in lista if str(a).strip()][:5]
+
+    if lista:
+        hechos = []
+        for a in lista:
+            notif(f"⚡ Ejecutando | {leer_temperatura()}°C", a[:50])
+            res_acc = ejecutar_accion(a)
+            registrar_puente(f"ACCION: {a} -> {str(res_acc)[:180]}")
+            hechos.append(f"'{a}': {str(res_acc)[:500]}")
         r2, _ = ia([
             {"role": "system", "content": SYS},
-            {"role": "user", "content": f"Orden: {meta}\nResultado de '{acc}': {str(res_acc)[:900]}\nResume el resultado en voz natural para el usuario con accion vacía."}
+            {"role": "user", "content": "Orden: " + meta + "\nResultados:\n" + "\n".join(hechos) + "\nResume el resultado en voz natural, como Rick, con acciones vacia."}
         ], e)
         if r2:
             try:
