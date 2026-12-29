@@ -11,7 +11,7 @@ PUENTE = D + "/puente_gemini.txt"
 HIST_CHAT = D + "/trabajo/chat_live.json"
 BTN = "bash /data/data/com.termux/files/home/agente/hablar_ahora.sh"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-OPENROUTER_URL = "https://openrouter.ai/openai/v1/chat/completions"
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELOS_OPENROUTER = ["openrouter/free", "z-ai/glm-5.3:free", "google/gemma-4-31b-it:free"]
 MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
