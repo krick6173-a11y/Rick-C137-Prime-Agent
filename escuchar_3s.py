@@ -11,11 +11,11 @@ BTN_FIN = "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"
 
 # Escucha adaptable: no hay tiempo fijo.
 # - Espera hasta 10 s a que empieces a hablar.
-# - Mientras hablas sigue grabando (hasta 60 s).
-# - Corta solo cuando te callas 3 s seguidos.
+# - Mientras hablas sigue grabando, hables mucho o poco (tope de seguridad: 5 min).
+# - Si te callas, cuenta 1, 2, 3 en la notificacion y corta al llegar a 3.
 ESPERA_INICIO = 10.0
 SILENCIO_FIN = 3.0
-MAX_SEG = 60.0
+MAX_SEG = 300.0
 MIN_BYTES = 3000
 
 
@@ -70,7 +70,7 @@ for f in (audio, flag, orden):
     except OSError:
         pass
 
-notif("🎙️ Rick te escucha...", "Habla normal. Corto cuando te callas 3 segundos. FIN para cerrar.",
+notif("🎙️ Rick te escucha...", "Habla normal. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
       "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
 subprocess.run(["termux-vibrate", "-d", "70"], stderr=subprocess.DEVNULL)
 
@@ -79,7 +79,7 @@ subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
 time.sleep(0.15)
 subprocess.Popen([
     "termux-microphone-record", "-f", audio,
-    "-e", "pcm", "-r", "16000", "-c", "1", "-l", "65"
+    "-e", "pcm", "-r", "16000", "-c", "1", "-l", "310"
 ], stderr=subprocess.DEVNULL)
 
 for _ in range(40):
@@ -93,6 +93,7 @@ hablo = False
 ultimo_sonido = t0
 muestras = []
 base = 450.0
+ultimo_aviso = 0
 
 while True:
     time.sleep(0.12)
@@ -120,11 +121,22 @@ while True:
                 muestras.append(nivel)
                 base = max(320.0, min(800.0, min(muestras) * 1.6 + 100.0))
             elif nivel > base:
+                if not hablo:
+                    notif("🎙️ Rick te escucha...", "Habla normal. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
+                          "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
                 hablo = True
                 ultimo_sonido = ahora
+                ultimo_aviso = 0
     if hablo:
-        if ahora - ultimo_sonido >= SILENCIO_FIN:
+        callado = ahora - ultimo_sonido
+        if callado >= SILENCIO_FIN:
             break
+        if callado >= 0.3:
+            cuenta = min(3, int(callado) + 1)
+            if cuenta != ultimo_aviso:
+                ultimo_aviso = cuenta
+                notif("🎙️ Rick te escucha...", f"Te callaste. Cuento {cuenta} de 3. Habla si quieres seguir.",
+                      "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
     elif ahora - t0 >= ESPERA_INICIO:
         break
     if ahora - t0 >= MAX_SEG:
