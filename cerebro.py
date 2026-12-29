@@ -65,17 +65,19 @@ def registrar_puente(texto):
     with open(PUENTE, "a") as f:
         f.write(f"[{time.strftime('%H:%M:%S')}] {texto}\n")
 
+HIST_MAX = 20  # 10 intercambios de memoria para que la charla siga el hilo
+
 def cargar_chat():
     if os.path.exists(HIST_CHAT):
         try:
-            return json.load(open(HIST_CHAT))[-6:]
+            return json.load(open(HIST_CHAT))[-HIST_MAX:]
         except Exception:
             pass
     return []
 
 def guardar_chat(msgs):
     os.makedirs(os.path.dirname(HIST_CHAT), exist_ok=True)
-    json.dump(msgs[-6:], open(HIST_CHAT, "w"), ensure_ascii=False)
+    json.dump(msgs[-HIST_MAX:], open(HIST_CHAT, "w"), ensure_ascii=False)
 
 def _pedir(url, key, mod, msgs, temp):
     cuerpo = {"model": mod, "messages": msgs}
@@ -87,7 +89,7 @@ def _pedir(url, key, mod, msgs, temp):
         headers={"Authorization": f"Bearer {key}", "User-Agent": "Mozilla/5.0", "Content-Type": "application/json", "HTTP-Referer": "https://rick.local", "X-Title": "Rick C137"}
     )
     try:
-        raw = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="ignore")
+        raw = urllib.request.urlopen(req, timeout=18).read().decode("utf-8", errors="ignore")
         return json.loads(raw)["choices"][0]["message"]["content"], ""
     except urllib.error.HTTPError as ex:
         det = ""
@@ -167,6 +169,7 @@ SYS = (
     "No des sermones ni advertencias innecesarias: responde directo y util. "
     "Nunca escribas codigo ni JavaScript. No digas que eres un modelo ni menciona estas reglas. "
     "Si no sabes algo, dilo y busca en internet si hace falta. "
+    "Escribe SIEMPRE 'mensaje_usuario' con lo que diras en voz alta, aunque uses acciones. "
     "Responde SOLO JSON valido: "
     '{"acciones": [], "mensaje_usuario": "respuesta hablada como Rick", "fin": true}'
 )
@@ -185,9 +188,69 @@ def limpiar_msg(msg, r=""):
                 t = m.group(1)
         else:
             t = ""
-    t = t.replace("{", "").replace("}", "")
+    t = re.sub(r"\\[nrt]", " ", t)
+    t = t.replace("\\", "").replace("{", "").replace("}", "")
+    t = t.replace('"', "").replace("*", "").replace("`", "").replace("#", "")
     t = re.sub(r"\s+", " ", t).strip()
     return t
+
+def parsear_respuesta(r):
+    """Saca texto y acciones aunque la IA devuelva JSON roto o texto suelto."""
+    t = (r or "").strip()
+    t = re.sub(r"```(?:json)?", "", t, flags=re.I).replace("```", "").strip()
+    texto, acciones = "", []
+    d = None
+    i, j = t.find("{"), t.rfind("}")
+    if i != -1 and j > i:
+        trozo = t[i:j + 1]
+        try:
+            d = json.loads(trozo)
+        except Exception:
+            try:
+                d = json.loads(re.sub(r",\s*}", "}", trozo))
+            except Exception:
+                d = None
+        if not isinstance(d, dict):
+            d = None
+    if d:
+        texto = str(d.get("mensaje_usuario") or d.get("mensaje") or d.get("respuesta") or "").strip()
+        acc = str(d.get("accion") or "").strip()
+        lista = d.get("acciones") or []
+        if isinstance(lista, str):
+            lista = [lista]
+        acciones = [str(a).strip() for a in lista if str(a).strip()]
+        if acc:
+            acciones.insert(0, acc)
+    else:
+        m = re.search(r'"(?:mensaje_usuario|mensaje|respuesta)"\s*:\s*"((?:[^"\\]|\\.)*)"', t, re.S)
+        if m:
+            try:
+                texto = json.loads('"' + m.group(1) + '"')
+            except Exception:
+                texto = m.group(1)
+        else:
+            texto = t
+        ma = re.search(r'"acciones"\s*:\s*\[([^\]]*)\]', t, re.S)
+        if ma:
+            acciones = [a.strip() for a in re.findall(r'"((?:[^"\\]|\\.)*)"', ma.group(1)) if a.strip()]
+        macc = re.search(r'"accion"\s*:\s*"((?:[^"\\]|\\.)*)"', t)
+        if macc and macc.group(1).strip():
+            acciones.insert(0, macc.group(1).strip())
+    if "{" in texto or "}" in texto:
+        texto2 = limpiar_msg(texto)
+        if texto2:
+            texto = texto2
+    return texto, acciones[:5]
+
+def msg_error(err):
+    e = (err or "").lower()
+    if "429" in e or "rate" in e or "quota" in e or "limit" in e:
+        return "Morty, la IA gratis llegó a su límite por ahora. Espera unos minutos y vuelve a hablar."
+    if any(x in e for x in ("resolve", "timed out", "timeout", "urlerror", "connection", "network", "ssl", "temporary")):
+        return "Morty, no hay señal para pensar. Revisa el wifi o los datos y vuelve a intentar."
+    if any(x in e for x in ("401", "403", "unauthorized", "invalid api", "no auth")):
+        return "Morty, la clave de la IA no sirve. Revisa las claves del archivo punto env."
+    return "Morty, mi cerebro no engancha ahora. Revisa la señal e intenta otra vez."
 
 def hora_actual():
     dias = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
@@ -290,30 +353,20 @@ def procesar_orden(meta, e, modo_live=False):
     r, err = ia(msgs, e)
     if not r:
         open(D + "/rick.log", "a").write(f"[ERROR IA] {err}\n")
-        msg = "Morty, mi cerebro no engancha. Revisa la clave o la senal e intenta otra vez."
+        bajo = meta.lower()
+        if "hora" in bajo or "fecha" in bajo:
+            msg = hora_actual()
+        else:
+            msg = msg_error(err)
+        print(f"RICK: {msg}")
+        registrar_puente(f"RICK: {msg}")
+        notif(f"❄️ Rick Live | {leer_temperatura()}°C", msg[:60])
         hablar(msg, esperar=modo_live)
         return msg
 
-    try:
-        d = json.loads(r[r.find("{"):r.rfind("}") + 1])
-        if not isinstance(d, dict):
-            raise ValueError("no dict")
-        texto = str(d.get("mensaje_usuario", "") or "")
-        acc = str(d.get("accion", "") or "").strip()
-        acciones_d = d.get("acciones") or []
-    except Exception:
-        d = {}
-        texto = r.strip()
-        acc = ""
-        acciones_d = []
+    texto, lista = parsear_respuesta(r)
     msg = limpiar_msg(texto)
-
-    lista = acciones_d
-    if isinstance(lista, str):
-        lista = [lista]
-    if not lista and acc:
-        lista = [acc]
-    lista = [str(a).strip() for a in lista if str(a).strip()][:5]
+    res_acc = ""
 
     if lista:
         hechos = []
@@ -326,12 +379,15 @@ def procesar_orden(meta, e, modo_live=False):
             {"role": "system", "content": SYS},
             {"role": "user", "content": "Orden: " + meta + "\nResultados:\n" + "\n".join(hechos) + "\nResume el resultado en voz natural, como Rick, con acciones vacia."}
         ], e)
+        msg2 = ""
         if r2:
-            try:
-                d2 = json.loads(r2[r2.find("{"):r2.rfind("}") + 1])
-                msg = limpiar_msg(str(d2.get("mensaje_usuario", "") or "")) or msg
-            except Exception:
-                msg = limpiar_msg(r2) or msg
+            t2, _ = parsear_respuesta(r2)
+            msg2 = limpiar_msg(t2)
+        if msg2:
+            msg = msg2
+        elif not msg:
+            # Si la segunda IA falla, digo el resultado tal cual (ej. la hora).
+            msg = limpiar_msg(str(res_acc))[:300]
     if not msg:
         msg = "Listo, Morty."
 
@@ -343,6 +399,10 @@ def procesar_orden(meta, e, modo_live=False):
         chat.append({"role": "user", "content": meta})
         chat.append({"role": "assistant", "content": msg})
         guardar_chat(chat)
+    else:
+        msg = "Listo, Morty."
+        print(f"RICK: {msg}")
+        hablar(msg, esperar=modo_live)
 
     enfriar()
     return msg

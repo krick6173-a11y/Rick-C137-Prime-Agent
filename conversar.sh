@@ -22,13 +22,14 @@ pkill -9 -f "termux-microphone-record" 2>/dev/null
 adb disconnect emulator-5554 >/dev/null 2>&1
 
 # Conversacion tipo Gemini: escucha, responde y vuelve a escuchar.
-# Maximo 5 turnos. Se cierra con "adiós", "para", "silencio",
-# con el boton FIN, o cuando no se oye nada.
+# Hasta 10 turnos. Cada turno graba lo que hables y corta al callarte.
+# Se cierra con "adiós", "para", "silencio", con el boton FIN,
+# o cuando no se oye nada.
 rm -f "$D/trabajo/parar.flag" "$D/trabajo/parar_sesion.flag" "$D/orden_voz.txt"
 termux-wake-lock 2>/dev/null
 
 TURNOS=0
-while [ "$TURNOS" -lt 5 ]; do
+while [ "$TURNOS" -lt 10 ]; do
     TURNOS=$((TURNOS + 1))
     rm -f "$D/orden_voz.txt"
     python3 "$D/escuchar_3s.py"
@@ -58,5 +59,5 @@ while [ "$TURNOS" -lt 5 ]; do
     fi
 
     # Pequeña pausa para que no se grabe el eco de la voz de Rick.
-    sleep 0.5
+    sleep 1.0
 done

@@ -1,15 +1,23 @@
-import os, sys, time, subprocess, urllib.request, urllib.error, json, uuid
+import os, sys, time, math, struct, subprocess, urllib.request, urllib.error, json, uuid
 
 D = "/data/data/com.termux/files/home/agente"
-audio = D + "/trabajo/voz.m4a"
+audio = D + "/trabajo/voz.wav"
 orden = D + "/orden_voz.txt"
 env_f = D + "/.env"
 flag = D + "/trabajo/parar.flag"
 flag_sesion = D + "/trabajo/parar_sesion.flag"
 BTN_PARAR = "bash /data/data/com.termux/files/home/agente/parar.sh"
 BTN_FIN = "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"
-MAX_SEG = 10.0
-MIN_BYTES = 2000
+
+# Escucha adaptable: no hay tiempo fijo.
+# - Espera hasta 10 s a que empieces a hablar.
+# - Mientras hablas sigue grabando (hasta 35 s).
+# - Corta solo cuando te callas 1.5 s.
+ESPERA_INICIO = 10.0
+SILENCIO_FIN = 1.5
+MAX_SEG = 35.0
+MIN_BYTES = 3000
+
 
 def notif(t, c, boton=None, accion=None, boton2=None, accion2=None):
     cmd = ["termux-notification", "--id", "rick_unico",
@@ -20,11 +28,13 @@ def notif(t, c, boton=None, accion=None, boton2=None, accion2=None):
         cmd += ["--button2", boton2, "--button2-action", accion2]
     subprocess.run(cmd, stderr=subprocess.DEVNULL)
 
+
 def log(linea):
     try:
         open(D + "/rick.log", "a").write(linea + "\n")
     except Exception:
         pass
+
 
 def get_key(nombre):
     if os.path.exists(env_f):
@@ -32,6 +42,7 @@ def get_key(nombre):
             if l.strip().startswith(nombre + "="):
                 return l.split("=", 1)[1].strip().strip("\"'")
     return ""
+
 
 def es_basura(t):
     s = (t or "").strip().lower()
@@ -44,25 +55,83 @@ def es_basura(t):
             return True
     return False
 
+
+def rms(chunk):
+    n = len(chunk) // 2
+    if n <= 0:
+        return 0
+    vals = struct.unpack("<%dh" % n, chunk[:n * 2])
+    return math.sqrt(sum(v * v for v in vals) / n)
+
+
 for f in (audio, flag, orden):
     try:
         os.remove(f)
     except OSError:
         pass
 
-notif("🎙️ Rick te escucha...", "Habla ahora. Toca TERMINÉ al acabar, o FIN para cerrar.", "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
+notif("🎙️ Rick te escucha...", "Habla normal. Corto solo cuando te callas. FIN para cerrar.",
+      "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
 subprocess.run(["termux-vibrate", "-d", "70"], stderr=subprocess.DEVNULL)
-subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
-subprocess.run(["termux-microphone-record", "-f", audio, "-l", "12"], stderr=subprocess.DEVNULL)
 
+# Grabar WAV PCM para medir el volumen en vivo y cortar por silencio.
+subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
+time.sleep(0.15)
+subprocess.Popen([
+    "termux-microphone-record", "-f", audio,
+    "-e", "pcm", "-r", "16000", "-c", "1", "-l", "50"
+], stderr=subprocess.DEVNULL)
+
+for _ in range(40):
+    if os.path.exists(audio) and os.path.getsize(audio) > 44:
+        break
+    time.sleep(0.05)
+
+pos = 44
 t0 = time.time()
-while time.time() - t0 < MAX_SEG:
-    time.sleep(0.25)
+hablo = False
+ultimo_sonido = t0
+muestras = []
+base = 450.0
+
+while True:
+    time.sleep(0.12)
     if os.path.exists(flag) or os.path.exists(flag_sesion):
+        break
+    ahora = time.time()
+    try:
+        tam = os.path.getsize(audio)
+    except OSError:
+        tam = 0
+    if tam > pos:
+        try:
+            with open(audio, "rb") as f:
+                f.seek(pos)
+                nuevo = f.read(min(tam - pos, 64000))
+        except OSError:
+            nuevo = b""
+        pos += len(nuevo)
+        if len(nuevo) % 2:
+            nuevo = nuevo[:-1]
+        if len(nuevo) >= 320:
+            nivel = rms(nuevo[-9600:])
+            # Primeros 0.4 s: mido el ruido del cuarto y fijo el umbral.
+            if len(muestras) < 3 and ahora - t0 < 0.45:
+                muestras.append(nivel)
+                base = max(450.0, min(900.0, min(muestras) * 1.8 + 120.0))
+            elif nivel > base:
+                hablo = True
+                ultimo_sonido = ahora
+    if hablo:
+        if ahora - ultimo_sonido >= SILENCIO_FIN:
+            break
+    elif ahora - t0 >= ESPERA_INICIO:
+        break
+    if ahora - t0 >= MAX_SEG:
         break
 
 subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
-time.sleep(0.7)
+time.sleep(0.35)
 try:
     os.remove(flag)
 except OSError:
@@ -72,9 +141,11 @@ if os.path.exists(flag_sesion):
     sys.exit(0)
 subprocess.run(["termux-vibrate", "-d", "40"], stderr=subprocess.DEVNULL)
 
-if not os.path.exists(audio) or os.path.getsize(audio) < MIN_BYTES:
-    log("[VOZ] no se grabó audio")
+if not hablo or not os.path.exists(audio) or os.path.getsize(audio) < MIN_BYTES:
+    log("[VOZ] no se detecto voz")
     sys.exit(0)
+
+log(f"[VOZ] grabados {time.time() - t0:.1f} s (adaptable)")
 
 k = get_key("GROQ_API_KEY")
 if not k:
@@ -87,8 +158,8 @@ b = uuid.uuid4().hex
 data = open(audio, "rb").read()
 nl = "\r\n"
 body = (
-    f"--{b}{nl}Content-Disposition: form-data; name=\"file\"; filename=\"voz.m4a\"{nl}"
-    f"Content-Type: audio/mp4{nl}{nl}"
+    f"--{b}{nl}Content-Disposition: form-data; name=\"file\"; filename=\"voz.wav\"{nl}"
+    f"Content-Type: audio/wav{nl}{nl}"
 ).encode() + data + (
     f"{nl}--{b}{nl}Content-Disposition: form-data; name=\"model\"{nl}{nl}whisper-large-v3-turbo{nl}"
     f"--{b}{nl}Content-Disposition: form-data; name=\"language\"{nl}{nl}es{nl}"
