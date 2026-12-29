@@ -10,7 +10,9 @@ ENV_F = D + "/.env"
 PUENTE = D + "/puente_gemini.txt"
 HIST_CHAT = D + "/trabajo/chat_live.json"
 BTN = "bash /data/data/com.termux/files/home/agente/hablar_ahora.sh"
-MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
+MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
 def env():
     e = {}
@@ -100,10 +102,10 @@ def ia(msgs, e):
     gk = e.get("GROQ_API_KEY", "")
     if gk:
         for mod in MODELOS_GROQ:
-            proveedores.append(("https://groq.com", gk, mod))
+            proveedores.append((GROQ_URL, gk, mod))
     ok = e.get("OPENROUTER_API_KEY", "")
     if ok:
-        proveedores.append(("https://openrouter.ai", ok, "openrouter/free"))
+        proveedores.append((OPENROUTER_URL, ok, "openrouter/free"))
     ultimo_err = "Sin llaves"
     for url, key, mod in proveedores:
         for temp in (0.2, None):
