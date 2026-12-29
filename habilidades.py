@@ -1,4 +1,4 @@
-import os, subprocess, urllib.request, urllib.parse, re, json, xml.etree.ElementTree as ET
+import os, subprocess, time, urllib.request, urllib.parse, re, json, xml.etree.ElementTree as ET
 
 BASE_DIR = "/data/data/com.termux/files/home/agente"
 ADB_ERR = "ADB no conectado. Activa la Depuración Inalámbrica en Ajustes de desarrollador."
@@ -123,7 +123,8 @@ def abrir_app(nombre_app):
 
 def ver_pantalla():
     """Lee todos los textos y botones visibles actualmente en la pantalla."""
-    _adb("uiautomator dump /sdcard/vista.xml")
+    _adb("uiautomator dump /sdcard/vista.xml >/dev/null 2>&1")
+    time.sleep(0.4)
     xml_raw = _adb("cat /sdcard/vista.xml")
     if xml_raw in ("ADB_ERR", "ADB_NO_CONECTADO"):
         return ADB_ERR
@@ -151,7 +152,51 @@ def _adb_txt(r):
 
 def tocar(x, y):
     """Toca una coordenada (x, y) en la pantalla."""
-    return _adb_txt(_adb(f"input tap {int(x)} {int(y)}"))
+    try:
+        x, y = int(float(x)), int(float(y))
+    except Exception:
+        return "Coordenadas invalidas."
+    r = _adb_txt(_adb(f"input tap {x} {y}"))
+    time.sleep(0.25)
+    return r
+
+
+def tocar_texto(texto):
+    """Busca un texto visible en pantalla y toca su centro. Mas preciso que usar coordenadas."""
+    texto = (texto or "").strip().lower()
+    if not texto:
+        return "Falta el texto a tocar."
+    _adb("uiautomator dump /sdcard/vista.xml >/dev/null 2>&1")
+    time.sleep(0.4)
+    xml_raw = _adb("cat /sdcard/vista.xml")
+    if xml_raw in ("ADB_ERR", "ADB_NO_CONECTADO"):
+        return ADB_ERR
+    if "<hierarchy" not in xml_raw:
+        return "No pude leer la pantalla."
+    try:
+        root = ET.fromstring(xml_raw[xml_raw.find("<"):])
+    except Exception as e:
+        return f"Error leyendo UI: {e}"
+    candidatos = []
+    for node in root.iter("node"):
+        txt = (node.attrib.get("text", "") or "").strip()
+        desc = (node.attrib.get("content-desc", "") or "").strip()
+        bounds = node.attrib.get("bounds", "")
+        etiqueta = txt or desc
+        if not etiqueta or not bounds:
+            continue
+        if texto in etiqueta.lower():
+            nums = list(map(int, re.findall(r"\d+", bounds)))
+            if len(nums) == 4:
+                cx, cy = (nums[0] + nums[2]) // 2, (nums[1] + nums[3]) // 2
+                candidatos.append((len(etiqueta), cx, cy, etiqueta))
+    if not candidatos:
+        return f"No encontre '{texto}' en la pantalla."
+    candidatos.sort()
+    _, cx, cy, etiqueta = candidatos[0]
+    r = _adb_txt(_adb(f"input tap {cx} {cy}"))
+    time.sleep(0.25)
+    return f"Toque '{etiqueta}' en ({cx},{cy}): {r}"
 
 def deslizar(x1, y1, x2, y2, ms=300):
     """Desliza el dedo en pantalla (scroll o gestos)."""
