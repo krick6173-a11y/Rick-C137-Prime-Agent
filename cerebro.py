@@ -3,6 +3,7 @@ import os, sys, time, json, fcntl, shutil, subprocess, urllib.request, urllib.er
 D = "/data/data/com.termux/files/home/agente"
 sys.path.insert(0, D)
 import habilidades as hab
+import habilidades_extra as hx
 
 ORDEN = D + "/orden_voz.txt"
 ENV_F = D + "/.env"
@@ -128,6 +129,18 @@ SYS = (
     "- tecla:3|4|66\n"
     "- bateria\n"
     "- shell:comando_termux\n"
+    "- leer:url\n"
+    "- deslizar:x1,y1,x2,y2\n"
+    "- url:direccion\n"
+    "- volumen:media,0-15\n"
+    "- brillo:1-255\n"
+    "- linterna:on|off\n"
+    "- foto\n"
+    "- ubicacion\n"
+    "- portapapeles:texto (vacío para leer)\n"
+    "- nota:texto\n"
+    "- habilidad:nombre args\n"
+    "Si una accion de pantalla o app responde ADB no conectado, dilo tal cual al usuario. "
     "Responde SOLO JSON válido: "
     '{"accion": "", "mensaje_usuario": "respuesta hablada clara", "fin": true}'
 )
@@ -141,6 +154,34 @@ def ejecutar_accion(acc):
     arg = arg.strip()
     if tipo == "web":
         return hab.buscar_web(arg)
+    if tipo == "leer":
+        return hab.leer_pagina(arg)
+    if tipo == "deslizar" and arg.count(",") >= 3:
+        p = [x.strip() for x in arg.split(",")]
+        return hab.deslizar(p[0], p[1], p[2], p[3])
+    if tipo == "url":
+        return hx.abrir_url(arg)
+    if tipo == "volumen" and "," in arg:
+        st, nv = arg.split(",", 1)
+        return hx.volumen(st.strip(), nv.strip())
+    if tipo == "brillo":
+        return hx.brillo(arg)
+    if tipo == "linterna":
+        return hx.linterna(arg or "on")
+    if tipo == "foto":
+        return hx.foto()
+    if tipo == "ubicacion":
+        return hx.ubicacion()
+    if tipo == "portapapeles":
+        return hx.portapapeles(arg)
+    if tipo == "nota":
+        return hab.guardar_nota(arg)
+    if tipo == "habilidad":
+        if " " in arg:
+            nombre, resto = arg.split(" ", 1)
+        else:
+            nombre, resto = arg, ""
+        return hab.ejecutar_habilidad_extra(nombre.strip(), resto.strip())
     if tipo == "app":
         return hab.abrir_app(arg)
     if tipo == "pantalla":
