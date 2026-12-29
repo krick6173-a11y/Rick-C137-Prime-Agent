@@ -140,10 +140,14 @@ SYS = (
     "- url:direccion (abrir en el navegador)\n"
     "- app:nombre_app (abrir una app instalada)\n"
     "- pantalla (ver textos y botones visibles)\n"
+    "- notificaciones (leer todas las notificaciones actuales)\n"
+    "- panel_notificaciones:on|off (abrir o cerrar la barra de notificaciones)\n"
     "- tocar:x,y\n"
+    "- pulsar:x,y (mantener pulsado)\n"
     "- deslizar:x1,y1,x2,y2\n"
     "- escribir:texto\n"
     "- tecla:3(HOME)|4(BACK)|66(ENTER)\n"
+    "- apps (listar apps instaladas)\n"
     "- reproducir:consulta (busca y abre musica o video)\n"
     "- abrir:ajustes|wifi|bluetooth|bateria|datos|sonido|pantalla|apps|ubicacion|seguridad\n"
     "- wifi:on|off\n"
@@ -327,9 +331,18 @@ def ejecutar_accion(acc):
         return hab.abrir_app(arg)
     if tipo == "pantalla":
         return hab.ver_pantalla()
+    if tipo in ("notificaciones", "leer_notificaciones"):
+        return hab.notificaciones()
+    if tipo in ("panel_notificaciones", "barra"):
+        return hab.panel_notificaciones(arg or "on")
+    if tipo == "apps":
+        return hab.listar_apps(arg.lower() not in ("todas", "all"))
     if tipo == "tocar" and "," in arg:
         x, y = arg.split(",", 1)
         return hab.tocar(x.strip(), y.strip())
+    if tipo in ("pulsar", "pulsar_largo") and "," in arg:
+        x, y = arg.split(",", 1)
+        return hab.pulsar_largo(x.strip(), y.strip())
     if tipo == "escribir":
         return hab.escribir(arg)
     if tipo == "tecla":
