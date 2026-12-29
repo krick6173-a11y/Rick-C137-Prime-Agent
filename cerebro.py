@@ -1,4 +1,4 @@
-import os, re, sys, time, json, fcntl, shutil, subprocess, urllib.request, urllib.error
+import os, re, sys, time, json, fcntl, shutil, subprocess, urllib.request, urllib.error, urllib.parse
 
 D = "/data/data/com.termux/files/home/agente"
 sys.path.insert(0, D)
@@ -257,10 +257,44 @@ def msg_error(err):
     return "Morty, mi cerebro no engancha ahora. Revisa la señal e intenta otra vez."
 
 def hora_actual():
+    """Hora real del telefono, usando su zona horaria (no la de Termux)."""
+    from datetime import datetime
     dias = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
     meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
-    lt = time.localtime()
-    return f"Son las {lt.tm_hour:02d}:{lt.tm_min:02d} del {dias[lt.tm_wday]} {lt.tm_mday} de {meses[lt.tm_mon-1]} de {lt.tm_year}."
+    dt = None
+    tz = ""
+    try:
+        tz = subprocess.getoutput("getprop persist.sys.timezone").strip()
+    except Exception:
+        tz = ""
+    if tz and "/" in tz:
+        # 1) Zona horaria del telefono con zoneinfo.
+        try:
+            from zoneinfo import ZoneInfo
+            dt = datetime.now(ZoneInfo(tz))
+        except Exception:
+            dt = None
+        # 2) Si no hay datos de zona, pregunto la hora a internet en esa zona.
+        if dt is None:
+            try:
+                u = "https://timeapi.io/api/Time/current/zone?timeZone=" + urllib.parse.quote(tz)
+                j = json.loads(urllib.request.urlopen(u, timeout=8).read().decode("utf-8", errors="ignore"))
+                dt = datetime(int(j["year"]), int(j["month"]), int(j["day"]), int(j["hour"]), int(j["minute"]))
+            except Exception:
+                dt = None
+    if dt is None:
+        # 3) Ultimo recurso: reloj local de Termux.
+        dt = datetime.now()
+    return f"Son las {dt.hour:02d}:{dt.minute:02d} del {dias[dt.weekday()]} {dt.day} de {meses[dt.month-1]} de {dt.year}."
+
+def es_pregunta_hora(meta):
+    b = (meta or "").lower().strip()
+    if len(b) > 70:
+        return False
+    for w in ("alarma", "pon", "ponme", "recuerdame", "recuérdame", "recordar", "avisa", "avisar", "temporizador", "cronometro", "cronómetro"):
+        if w in b:
+            return False
+    return bool(re.search(r"(qu[eé] hora|hora es|dime la hora|d[ií]me la hora|la hora actual|qu[eé] fecha|fecha es hoy|fecha de hoy|d[ií]a es hoy|d[ií]a de hoy)", b))
 
 def ejecutar_accion(acc):
     if ":" in acc:
@@ -359,6 +393,18 @@ def ejecutar_accion(acc):
 
 def procesar_orden(meta, e, modo_live=False):
     registrar_puente(f"USUARIO: {meta}")
+    # La hora y la fecha se contestan directo, sin IA: asi nunca sale mal.
+    if es_pregunta_hora(meta):
+        msg = "Morty, " + hora_actual()
+        print(f"RICK: {msg}")
+        registrar_puente(f"RICK: {msg}")
+        notif(f"❄️ Rick Live | {leer_temperatura()}°C", msg[:60])
+        hablar(msg, esperar=modo_live)
+        chat = cargar_chat()
+        chat.append({"role": "user", "content": meta})
+        chat.append({"role": "assistant", "content": msg})
+        guardar_chat(chat)
+        return msg
     chat = cargar_chat()
     msgs = [{"role": "system", "content": SYS}] + chat + [
         {"role": "user", "content": f"[Temp: {leer_temperatura()}°C] {meta}"}
