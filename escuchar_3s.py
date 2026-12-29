@@ -11,11 +11,11 @@ BTN_FIN = "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"
 
 # Escucha adaptable: no hay tiempo fijo.
 # - Espera hasta 10 s a que empieces a hablar.
-# - Mientras hablas sigue grabando (hasta 35 s).
-# - Corta solo cuando te callas 1.5 s.
+# - Mientras hablas sigue grabando (hasta 60 s).
+# - Corta solo cuando te callas 3 s seguidos.
 ESPERA_INICIO = 10.0
-SILENCIO_FIN = 1.5
-MAX_SEG = 35.0
+SILENCIO_FIN = 3.0
+MAX_SEG = 60.0
 MIN_BYTES = 3000
 
 
@@ -70,7 +70,7 @@ for f in (audio, flag, orden):
     except OSError:
         pass
 
-notif("🎙️ Rick te escucha...", "Habla normal. Corto solo cuando te callas. FIN para cerrar.",
+notif("🎙️ Rick te escucha...", "Habla normal. Corto cuando te callas 3 segundos. FIN para cerrar.",
       "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
 subprocess.run(["termux-vibrate", "-d", "70"], stderr=subprocess.DEVNULL)
 
@@ -79,7 +79,7 @@ subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
 time.sleep(0.15)
 subprocess.Popen([
     "termux-microphone-record", "-f", audio,
-    "-e", "pcm", "-r", "16000", "-c", "1", "-l", "50"
+    "-e", "pcm", "-r", "16000", "-c", "1", "-l", "65"
 ], stderr=subprocess.DEVNULL)
 
 for _ in range(40):
@@ -118,7 +118,7 @@ while True:
             # Primeros 0.4 s: mido el ruido del cuarto y fijo el umbral.
             if len(muestras) < 3 and ahora - t0 < 0.45:
                 muestras.append(nivel)
-                base = max(450.0, min(900.0, min(muestras) * 1.8 + 120.0))
+                base = max(320.0, min(800.0, min(muestras) * 1.6 + 100.0))
             elif nivel > base:
                 hablo = True
                 ultimo_sonido = ahora
