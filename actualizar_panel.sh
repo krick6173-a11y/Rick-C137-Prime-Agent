@@ -10,4 +10,6 @@ termux-notification \
   --priority high \
   --alert-once \
   --button1 "🎙️ HABLAR" \
-  --button1-action "$BTN_HABLAR"
+  --button1-action "$BTN_HABLAR" \
+  --button2 "⏹ FIN" \
+  --button2-action "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"

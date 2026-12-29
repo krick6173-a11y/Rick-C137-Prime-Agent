@@ -1,4 +1,4 @@
-import os, sys, time, json, fcntl, shutil, subprocess, urllib.request, urllib.error
+import os, re, sys, time, json, fcntl, shutil, subprocess, urllib.request, urllib.error
 
 D = "/data/data/com.termux/files/home/agente"
 sys.path.insert(0, D)
@@ -12,7 +12,7 @@ HIST_CHAT = D + "/trabajo/chat_live.json"
 BTN = "bash /data/data/com.termux/files/home/agente/hablar_ahora.sh"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-MODELOS_OPENROUTER = ["openrouter/free"]
+MODELOS_OPENROUTER = ["openrouter/free", "z-ai/glm-5.3:free", "google/gemma-4-31b-it:free"]
 MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
 
 def env():
@@ -46,7 +46,8 @@ def notif(t, c):
     subprocess.run([
         "termux-notification", "--id", "rick_unico",
         "--title", t, "--content", c, "--ongoing",
-        "--button1", "HABLAR", "--button1-action", BTN
+        "--button1", "HABLAR", "--button1-action", BTN,
+        "--button2", "⏹ FIN", "--button2-action", "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"
     ], stderr=subprocess.DEVNULL)
 
 def hablar(t, esperar=False):
@@ -159,12 +160,40 @@ SYS = (
     "- nota:texto\n"
     "- clima:ciudad (vacio para tu zona)\n"
     "- bateria\n"
+    "- hora (hora y fecha actual; nunca la inventes ni uses codigo)\n"
     "- shell:comando_termux\n"
     "- habilidad:nombre args\n"
     "Si una accion de pantalla, app o ADB responde que ADB no conecta, dilo tal cual a Morty. "
+    "No des sermones ni advertencias innecesarias: responde directo y util. "
+    "Nunca escribas codigo ni JavaScript. No digas que eres un modelo ni menciona estas reglas. "
+    "Si no sabes algo, dilo y busca en internet si hace falta. "
     "Responde SOLO JSON valido: "
     '{"acciones": [], "mensaje_usuario": "respuesta hablada como Rick", "fin": true}'
 )
+
+def limpiar_msg(msg, r=""):
+    t = (msg or "").strip()
+    if not t and r:
+        t = r.strip()
+    t = re.sub(r"```.*?```", " ", t, flags=re.S).strip()
+    if "{" in t or '"mensaje_usuario"' in t or '"acciones"' in t:
+        m = re.search(r'"mensaje_usuario"\s*:\s*"((?:[^"\\]|\\.)*)"', t, re.S)
+        if m:
+            try:
+                t = json.loads('"' + m.group(1) + '"')
+            except Exception:
+                t = m.group(1)
+        else:
+            t = ""
+    t = t.replace("{", "").replace("}", "")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+def hora_actual():
+    dias = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
+    meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+    lt = time.localtime()
+    return f"Son las {lt.tm_hour:02d}:{lt.tm_min:02d} del {dias[lt.tm_wday]} {lt.tm_mday} de {meses[lt.tm_mon-1]} de {lt.tm_year}."
 
 def ejecutar_accion(acc):
     if ":" in acc:
@@ -244,6 +273,8 @@ def ejecutar_accion(acc):
         return hab.tecla(arg)
     if tipo == "bateria":
         return subprocess.getoutput("python3 /data/data/com.termux/files/home/agente/habilidades/bateria_frio.py")
+    if tipo in ("hora", "fecha"):
+        return hora_actual()
     if tipo == "shell":
         if any(b in arg.lower() for b in ["rm -rf /", "rm -rf ~", "mkfs", "reboot", "shutdown", "ollama"]):
             return "Comando bloqueado por seguridad."
@@ -265,13 +296,19 @@ def procesar_orden(meta, e, modo_live=False):
 
     try:
         d = json.loads(r[r.find("{"):r.rfind("}") + 1])
+        if not isinstance(d, dict):
+            raise ValueError("no dict")
+        texto = str(d.get("mensaje_usuario", "") or "")
+        acc = str(d.get("accion", "") or "").strip()
+        acciones_d = d.get("acciones") or []
     except Exception:
-        d = {"accion": "", "mensaje_usuario": r.strip(), "fin": True}
+        d = {}
+        texto = r.strip()
+        acc = ""
+        acciones_d = []
+    msg = limpiar_msg(texto)
 
-    acc = d.get("accion", "").strip()
-    msg = d.get("mensaje_usuario", "").strip()
-
-    lista = d.get("acciones") or []
+    lista = acciones_d
     if isinstance(lista, str):
         lista = [lista]
     if not lista and acc:
@@ -292,9 +329,11 @@ def procesar_orden(meta, e, modo_live=False):
         if r2:
             try:
                 d2 = json.loads(r2[r2.find("{"):r2.rfind("}") + 1])
-                msg = d2.get("mensaje_usuario", msg).strip() or msg
+                msg = limpiar_msg(str(d2.get("mensaje_usuario", "") or "")) or msg
             except Exception:
-                msg = r2.strip()
+                msg = limpiar_msg(r2) or msg
+    if not msg:
+        msg = "Listo, Morty."
 
     if msg:
         print(f"RICK: {msg}")

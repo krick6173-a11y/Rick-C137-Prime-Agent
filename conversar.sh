@@ -8,7 +8,7 @@ limpiar() {
     pkill -9 -f "escuchar_3s.py" 2>/dev/null
     pkill -9 -f "mpv" 2>/dev/null
     pkill -9 -f "termux-microphone-record" 2>/dev/null
-    rm -f "$D/trabajo/parar.flag"
+    rm -f "$D/trabajo/parar.flag" "$D/trabajo/parar_sesion.flag" "$D/trabajo/orden_voz.txt"
     termux-wake-unlock 2>/dev/null
     bash "$D/actualizar_panel.sh" "❄️ En reposo"
 }
@@ -21,21 +21,42 @@ pkill -9 -f "termux-microphone-record" 2>/dev/null
 # Limpiar dispositivos ADB fantasmas
 adb disconnect emulator-5554 >/dev/null 2>&1
 
-# Un solo turno por toque: escucha una vez, responde y se duerme.
-# No vuelve a escuchar solo.
-rm -f "$D/orden_voz.txt"
+# Conversacion tipo Gemini: escucha, responde y vuelve a escuchar.
+# Maximo 5 turnos. Se cierra con "adiós", "para", "silencio",
+# con el boton FIN, o cuando no se oye nada.
+rm -f "$D/trabajo/parar.flag" "$D/trabajo/parar_sesion.flag" "$D/orden_voz.txt"
 termux-wake-lock 2>/dev/null
-python3 "$D/escuchar_3s.py"
 
-ORDEN=$(cat "$D/orden_voz.txt" 2>/dev/null)
-rm -f "$D/orden_voz.txt"
+TURNOS=0
+while [ "$TURNOS" -lt 5 ]; do
+    TURNOS=$((TURNOS + 1))
+    rm -f "$D/orden_voz.txt"
+    python3 "$D/escuchar_3s.py"
 
-if [ -n "$ORDEN" ]; then
+    if [ -f "$D/trabajo/parar_sesion.flag" ]; then
+        break
+    fi
+
+    ORDEN=$(cat "$D/orden_voz.txt" 2>/dev/null)
+    rm -f "$D/orden_voz.txt"
+
+    if [ -z "$ORDEN" ]; then
+        break
+    fi
+
     echo "TÚ: $ORDEN"
 
-    if echo "$ORDEN" | grep -iqE "^(duerme|descansa|apágate|apagate|adiós|adios|silencio|cállate|callate)\.?$"; then
+    if echo "$ORDEN" | grep -iqE "^(rick[, ]*)?(duerme|descansa|apágate|apagate|adiós|adios|silencio|cállate|callate|para|stop|basta|chau|hasta luego)\.?$"; then
         python3 "$D/cerebro.py" --orden "El usuario pidió pausa. Despídete en una frase corta."
-    else
-        python3 "$D/cerebro.py" --orden "$ORDEN"
+        break
     fi
-fi
+
+    python3 "$D/cerebro.py" --orden "$ORDEN"
+
+    if [ -f "$D/trabajo/parar_sesion.flag" ]; then
+        break
+    fi
+
+    # Pequeña pausa para que no se grabe el eco de la voz de Rick.
+    sleep 0.5
+done

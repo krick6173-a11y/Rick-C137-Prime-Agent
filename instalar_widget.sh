@@ -16,7 +16,7 @@ pkill -9 -f "conversar.sh" 2>/dev/null
 pkill -9 -f "escuchar_3s.py" 2>/dev/null
 pkill -9 -f "cerebro.py" 2>/dev/null
 termux-microphone-record -q 2>/dev/null
-rm -f "$D/trabajo/parar.flag" "$D/trabajo/orden_voz.txt" "$D/bloqueo.lock"
+rm -f "$D/trabajo/parar.flag" "$D/trabajo/parar_sesion.flag" "$D/trabajo/orden_voz.txt" "$D/bloqueo.lock"
 
 # 3. Widget: un solo atajo, archivo real (no symlink).
 mkdir -p "$S" "$B"

@@ -5,15 +5,19 @@ audio = D + "/trabajo/voz.m4a"
 orden = D + "/orden_voz.txt"
 env_f = D + "/.env"
 flag = D + "/trabajo/parar.flag"
+flag_sesion = D + "/trabajo/parar_sesion.flag"
 BTN_PARAR = "bash /data/data/com.termux/files/home/agente/parar.sh"
-MAX_SEG = 8.0
+BTN_FIN = "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"
+MAX_SEG = 10.0
 MIN_BYTES = 2000
 
-def notif(t, c, boton=None, accion=None):
+def notif(t, c, boton=None, accion=None, boton2=None, accion2=None):
     cmd = ["termux-notification", "--id", "rick_unico",
            "--title", t, "--content", c, "--ongoing"]
     if boton and accion:
         cmd += ["--button1", boton, "--button1-action", accion]
+    if boton2 and accion2:
+        cmd += ["--button2", boton2, "--button2-action", accion2]
     subprocess.run(cmd, stderr=subprocess.DEVNULL)
 
 def log(linea):
@@ -46,7 +50,7 @@ for f in (audio, flag, orden):
     except OSError:
         pass
 
-notif("🎙️ Rick te escucha...", "Habla ahora. Toca TERMINÉ al acabar.", "✅ TERMINÉ", BTN_PARAR)
+notif("🎙️ Rick te escucha...", "Habla ahora. Toca TERMINÉ al acabar, o FIN para cerrar.", "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
 subprocess.run(["termux-vibrate", "-d", "70"], stderr=subprocess.DEVNULL)
 subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
 subprocess.run(["termux-microphone-record", "-f", audio, "-l", "12"], stderr=subprocess.DEVNULL)
@@ -54,7 +58,7 @@ subprocess.run(["termux-microphone-record", "-f", audio, "-l", "12"], stderr=sub
 t0 = time.time()
 while time.time() - t0 < MAX_SEG:
     time.sleep(0.25)
-    if os.path.exists(flag):
+    if os.path.exists(flag) or os.path.exists(flag_sesion):
         break
 
 subprocess.run(["termux-microphone-record", "-q"], stderr=subprocess.DEVNULL)
@@ -63,6 +67,9 @@ try:
     os.remove(flag)
 except OSError:
     pass
+if os.path.exists(flag_sesion):
+    log("[VOZ] sesion cerrada por el usuario")
+    sys.exit(0)
 subprocess.run(["termux-vibrate", "-d", "40"], stderr=subprocess.DEVNULL)
 
 if not os.path.exists(audio) or os.path.getsize(audio) < MIN_BYTES:
