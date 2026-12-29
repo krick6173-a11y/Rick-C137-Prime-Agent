@@ -8,8 +8,8 @@ ORDEN = D + "/orden_voz.txt"
 ENV_F = D + "/.env"
 PUENTE = D + "/puente_gemini.txt"
 HIST_CHAT = D + "/trabajo/chat_live.json"
-BTN = "am startservice --user 0 -n com.termux/com.termux.app.RunCommandService -a com.termux.RUN_COMMAND --es com.termux.RUN_COMMAND_PATH '/data/data/com.termux/files/home/agente/hablar_ahora.sh' --ez com.termux.RUN_COMMAND_BACKGROUND true"
-MODELO_GROQ = "openai/gpt-oss-120b"
+BTN = "bash /data/data/com.termux/files/home/agente/hablar_ahora.sh"
+MODELOS_GROQ = ["openai/gpt-oss-120b", "openai/gpt-oss-20b"]
 
 def env():
     e = {}
@@ -72,26 +72,47 @@ def guardar_chat(msgs):
     os.makedirs(os.path.dirname(HIST_CHAT), exist_ok=True)
     json.dump(msgs[-6:], open(HIST_CHAT, "w"), ensure_ascii=False)
 
+def _pedir(url, key, mod, msgs, temp):
+    cuerpo = {"model": mod, "messages": msgs}
+    if temp is not None:
+        cuerpo["temperature"] = temp
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(cuerpo).encode(),
+        headers={"Authorization": f"Bearer {key}", "User-Agent": "Mozilla/5.0", "Content-Type": "application/json", "HTTP-Referer": "https://localhost"}
+    )
+    try:
+        raw = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", errors="ignore")
+        return json.loads(raw)["choices"][0]["message"]["content"], ""
+    except urllib.error.HTTPError as ex:
+        det = ""
+        try:
+            det = ex.read().decode("utf-8", errors="ignore")[:300]
+        except Exception:
+            pass
+        return None, f"{ex} {det}"
+    except Exception as ex:
+        return None, f"{type(ex).__name__}: {ex}"
+
 def ia(msgs, e):
-    proveedores = [
-        ("https://groq.com", e.get("GROQ_API_KEY", ""), MODELO_GROQ),
-        ("https://openrouter.ai", e.get("OPENROUTER_API_KEY", ""), "openrouter/free")
-    ]
+    proveedores = []
+    gk = e.get("GROQ_API_KEY", "")
+    if gk:
+        for mod in MODELOS_GROQ:
+            proveedores.append(("https://groq.com", gk, mod))
+    ok = e.get("OPENROUTER_API_KEY", "")
+    if ok:
+        proveedores.append(("https://openrouter.ai", ok, "openrouter/free"))
     ultimo_err = "Sin llaves"
     for url, key, mod in proveedores:
-        if not key:
-            continue
-        req = urllib.request.Request(
-            url,
-            data=json.dumps({"model": mod, "messages": msgs, "temperature": 0.2}).encode(),
-            headers={"Authorization": f"Bearer {key}", "User-Agent": "Mozilla/5.0", "Content-Type": "application/json", "HTTP-Referer": "https://localhost"}
-        )
-        try:
-            raw = urllib.request.urlopen(req, timeout=20).read().decode()
-            return json.loads(raw)["choices"][0]["message"]["content"], ""
-        except Exception as ex:
-            ultimo_err = f"{type(ex).__name__} ({mod})"
-            open(D + "/rick.log", "a").write(f"{ultimo_err}: {ex}\n")
+        for temp in (0.2, None):
+            r, err = _pedir(url, key, mod, msgs, temp)
+            if r:
+                return r, ""
+            ultimo_err = err
+            open(D + "/rick.log", "a").write(f"[FALLO IA {mod}]: {err}\n")
+            if "400" not in err:
+                break
     return None, ultimo_err
 
 SYS = (
@@ -147,7 +168,8 @@ def procesar_orden(meta, e, modo_live=False):
     ]
     r, err = ia(msgs, e)
     if not r:
-        msg = f"Fallo de conexión: {err}"
+        open(D + "/rick.log", "a").write(f"[ERROR IA] {err}\n")
+        msg = "No pude conectar con mi cerebro. Intenta otra vez."
         hablar(msg, esperar=modo_live)
         return msg
 
