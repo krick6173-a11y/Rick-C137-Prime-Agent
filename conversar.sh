@@ -21,7 +21,9 @@ pkill -9 -f "termux-microphone-record" 2>/dev/null
 # Limpiar dispositivos ADB fantasmas
 adb disconnect emulator-5554 >/dev/null 2>&1
 
-while true; do
+TURNOS=0
+while [ "$TURNOS" -lt 10 ]; do
+    TURNOS=$((TURNOS + 1))
     rm -f "$D/orden_voz.txt"
     termux-wake-lock 2>/dev/null
     python3 "$D/escuchar_3s.py"

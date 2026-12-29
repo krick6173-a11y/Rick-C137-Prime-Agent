@@ -255,25 +255,4 @@ if __name__ == "__main__":
         orden_txt = " ".join(sys.argv[2:]).strip()
         if orden_txt:
             procesar_orden(orden_txt, e, modo_live=(sys.argv[1] == "--orden"))
-        sys.exit(0)
-
-    fp = open("/data/data/com.termux/files/usr/tmp/rick_prime.lock", "w")
-    try:
-        fcntl.flock(fp, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except IOError:
-        sys.exit(0)
-
-    enfriar()
-    t_ini = leer_temperatura()
-    notif(f"❄️ Rick Prime | {t_ini}°C", "Operativo. Usa widget Hablar_con_Rick para modo Live.")
-    while True:
-        if leer_temperatura() >= 36.5:
-            enfriar()
-            time.sleep(30)
-            continue
-        if os.path.exists(ORDEN):
-            meta = open(ORDEN).read().strip()
-            os.remove(ORDEN)
-            if meta:
-                procesar_orden(meta, e, modo_live=False)
-        time.sleep(2.5)
+    sys.exit(0)
