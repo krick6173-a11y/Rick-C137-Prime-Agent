@@ -7,10 +7,15 @@ flock -n 9 || exit 0
 limpiar() {
     pkill -9 -f "escuchar_3s.py" 2>/dev/null
     pkill -9 -f "mpv" 2>/dev/null
+    pkill -9 -f "termux-microphone-record" 2>/dev/null
     termux-wake-unlock 2>/dev/null
     bash "$D/actualizar_panel.sh" "❄️ En reposo"
 }
 trap limpiar EXIT INT TERM
+
+# Limpiar restos de una sesión anterior antes de empezar
+pkill -9 -f "escuchar_3s.py" 2>/dev/null
+pkill -9 -f "termux-microphone-record" 2>/dev/null
 
 # Limpiar dispositivos ADB fantasmas antes de iniciar
 adb disconnect emulator-5554 >/dev/null 2>&1

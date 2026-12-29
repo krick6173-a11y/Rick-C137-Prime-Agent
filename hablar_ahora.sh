@@ -1,4 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
-pkill -9 -f escuchar_3s.py 2>/dev/null
-termux-microphone-record -q 2>/dev/null
-python3 /data/data/com.termux/files/home/agente/escuchar_3s.py >> /data/data/com.termux/files/home/agente/rick.log 2>&1
+# Boton HABLAR: abre la conversacion completa (escuchar -> pensar -> hablar).
+# Si ya hay una conversacion activa, conversar.sh lo detecta y no abre otra.
+D="/data/data/com.termux/files/home/agente"
+mkdir -p "$D/trabajo"
+nohup bash "$D/conversar.sh" >>"$D/rick.log" 2>&1 &
+exit 0
