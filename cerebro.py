@@ -36,7 +36,7 @@ def leer_temperatura():
     return round(max(temps), 1) if temps else 33.0
 
 def enfriar():
-    subprocess.run(["termux-wake-unlock"], stderr=subprocess.DEVNULL)
+    # No soltar el wake-lock aquí: la conversación sigue y la pantalla no debe apagarse.
     subprocess.run(["pkill", "-f", "termux-microphone-record"], stderr=subprocess.DEVNULL)
 
 def notif(t, c):
