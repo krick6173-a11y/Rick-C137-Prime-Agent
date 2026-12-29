@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang='es'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Paredes Retractiles Acordeon Bolivia - Precios y Cotizacion</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f6f8;color:#17202a}
+header{background:linear-gradient(135deg,#0b3d5c,#0e7a5f);color:#fff;padding:28px 18px;text-align:center}
+header h1{font-size:26px;margin-bottom:8px}
+header p{opacity:.92}
+.badge{display:inline-block;background:#ffd23f;color:#111;padding:6px 12px;border-radius:20px;font-weight:bold;margin-top:12px}
+.container{max-width:980px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.img{height:150px;display:flex;align-items:center;justify-content:center;font-size:64px;color:#fff}
+.pvc{background:linear-gradient(135deg,#3498db,#8e44ad)}
+.alu{background:linear-gradient(135deg,#2c3e50,#16a085)}
+.mad{background:linear-gradient(135deg,#b9770e,#7d3c0a)}
+.card div{padding:16px}
+.price{font-size:22px;color:#0e7a5f;font-weight:bold;margin:8px 0}
+button{background:#0e7a5f;color:#fff;border:0;padding:12px 18px;border-radius:10px;font-weight:bold;cursor:pointer;width:100%}
+.cotizador{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.12);margin:20px 0}
+label{display:block;margin:12px 0 6px;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.total{font-size:24px;font-weight:bold;color:#0b3d5c;margin:16px 0}
+.wa{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;padding:14px;border-radius:10px;font-weight:bold;margin-top:10px}
+footer{text-align:center;padding:20px;color:#666;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Paredes Retractiles Tipo Acordeon</h1>
+<p>Para separar ambientes en Bolivia: casas, oficinas, restaurantes y salones</p>
+<span class='badge'>Precios en Bolivianos Bs - Instalacion a domicilio</span>
+</header>
+<div class='container'>
+<div class='grid'>
+<div class='card'><div class='img pvc'>|||</div><div><h3>PVC Acordeon Economica</h3><p>Liviana, ideal dormitorios y divisiones temporales. Resistente al agua.</p><p class='price'>Bs 450 / m2</p><button onclick='seleccionar(450)'>Cotizar este modelo</button></div></div>
+<div class='card'><div class='img alu'>|||</div><div><h3>Aluminio + Panel</h3><p>Estructura aluminio, panel acustico. Oficinas y restaurantes. Mas duradera.</p><p class='price'>Bs 850 / m2</p><button onclick='seleccionar(850)'>Cotizar este modelo</button></div></div>
+<div class='card'><div class='img mad'>|||</div><div><h3>Madera / Vidrio Premium</h3><p>Acabado premium, aislamiento termico y de ruido. Salones y empresas.</p><p class='price'>Bs 1200 / m2</p><button onclick='seleccionar(1200)'>Cotizar este modelo</button></div></div>
+</div>
+<div class='cotizador' id='cotizador'>
+<h2>Cotizador Instantaneo</h2>
+<label>Ancho del ambiente (metros)</label>
+<input id='ancho' type='number' value='3' min='0.5' step='0.1'>
+<label>Alto (metros)</label>
+<input id='alto' type='number' value='2.6' min='1' step='0.1'>
+<label>Material</label>
+<select id='material'>
+<option value='450'>PVC - Bs 450/m2</option>
+<option value='850' selected>Aluminio - Bs 850/m2</option>
+<option value='1200'>Madera - Bs 1200/m2</option>
+<option value='1500'>Vidrio templado - Bs 1500/m2</option>
+</select>
+<label>Ciudad</label>
+<select id='ciudad'><option>La Paz</option><option>Cochabamba</option><option>Santa Cruz</option><option>Sucre</option><option>Tarija</option><option>Potosi</option><option>Oruro</option><option>Beni</option><option>Pando</option></select>
+<p class='total' id='total'>Total estimado: Bs 0</p>
+<p id='detalle'></p>
+<button onclick='calcular()'>Recalcular cotizacion</button>
+<a class='wa' id='wa' href='https://wa.me/59170000000?text=Hola%20quiero%20cotizar%20pared%20retractil%20acordeon' target='_blank'>Pedir por WhatsApp</a>
+</div>
+<p style='text-align:center'>Medidas a domicilio en La Paz, Cochabamba y Santa Cruz. Garantia 1 ano. Pago contra entrega.</p>
+</div>
+<footer>Paredes Retractiles Bolivia - Precios referenciales, cotizacion final tras visita tecnica.</footer>
+<script>
+function seleccionar(p){document.getElementById('material').value=String(p);calcular();document.getElementById('cotizador').scrollIntoView({behavior:'smooth'});}
+function calcular(){
+var a=parseFloat(document.getElementById('ancho').value)||0;
+var h=parseFloat(document.getElementById('alto').value)||0;
+var p=parseFloat(document.getElementById('material').value)||0;
+var area=a*h; var sub=area*p; var inst=sub*0.15; var tot=sub+inst;
+var c=document.getElementById('ciudad').value;
+document.getElementById('total').textContent='Total estimado: Bs '+Math.round(tot).toLocaleString('es-BO');
+document.getElementById('detalle').textContent='Area: '+area.toFixed(2)+' m2 | Material: Bs '+Math.round(sub).toLocaleString('es-BO')+' | Instalacion 15%: Bs '+Math.round(inst).toLocaleString('es-BO')+' | Ciudad: '+c;
+var msg=encodeURIComponent('Hola quiero cotizar pared retractil acordeon en '+c+'. Medida '+a+'x'+h+' m. Total estimado Bs '+Math.round(tot));
+document.getElementById('wa').href='https://wa.me/59170000000?text='+msg;
+}
+document.getElementById('ancho').addEventListener('input',calcular);
+document.getElementById('alto').addEventListener('input',calcular);
+document.getElementById('material').addEventListener('change',calcular);
+document.getElementById('ciudad').addEventListener('change',calcular);
+calcular();
+</script>
+</body>
+</html>

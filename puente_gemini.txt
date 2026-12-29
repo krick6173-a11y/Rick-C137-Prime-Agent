@@ -1,0 +1,24 @@
+[14:17:38] USUARIO: dime la temperatura exacta de mi teléfono ahora mismo y qué hora es
+[14:17:41] CMD: date '+%H:%M:%S' && cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -n 1 -> 14:17:40
+[14:17:44] CMD: date '+%H:%M:%S' && cat /sys/class/thermal/thermal_zone*/temp 2>/dev/null | head -n 1 -> 14:17:43
+[14:22:23] USUARIO: Ricky de Porto Henry
+[14:39:04] USUARIO: Hey yo Rick, ¿me escuchas? 1, 2, 3
+[14:39:06] RICK: Aquí estoy, jefe. Rick C-137 Prime en línea. ¿Qué necesitas?
+[14:39:32] USUARIO: Hey Rick, dime tus limites y lo que no puedes hacer.
+[14:39:35] RICK: Soy Rick C-137 Prime. Mis límites son: no puedo ejecutar bucles infinitos ni usar ollama (por temperatura fría), no tengo acceso a internet directo salvo a través de Gemini, y solo puedo interactuar con la pantalla Android mediante Termux y ADB. No puedo crear habilidades fuera de la carpeta de agente ni ejecutar comandos que dañen el sistema.
+[14:40:23] USUARIO: encárgate de enfriar y siempre mantener fiel el celular y encárgate de
+[14:40:25] CMD: python3 /data/data/com.termux/files/home/agente/habilidades/pantalla.py -> SIN_ADB: Activa Depuración Inalámbrica y conecta adb connect IP:PUERTO
+[14:40:29] CMD: adb connect 127.0.0.1:5555 -> failed to connect to '127.0.0.1:5555': Connection refused
+[14:40:33] CMD: adb connect 127.0.0.1:5555 -> failed to connect to '127.0.0.1:5555': Connection refused
+[14:40:36] CMD: echo 'Sistema en modo frío: ADB no disponible. No se ejecutarán bucles ni procesos pesados. El dispositivo se mantendrá en reposo para evitar sobrecalentamiento.' -> Sistema en modo frío: ADB no disponible. No se ejecutarán bucles ni procesos pesados. El dispositivo se mantendrá en reposo para evitar sobrecalentami
+[14:40:36] RICK: ADB no está conectado. No puedo controlar la pantalla, pero mantendré el sistema en reposo para que no se caliente más.
+[19:09:26] USUARIO: dime cuánta batería tengo
+[19:09:36] CMD: python3 /data/data/com.termux/files/home/agente/habilidades/sistema.py estado -> Batería: {
+  "present": true,
+  "technology": "Li-ion",
+  "health": "GOOD",
+  "plugged": "UNPLUGGED",
+  "status": "DISCHARGING",
+  "temperature": 38.5
+[19:09:36] RICK: Consultando nivel de batería ahora mismo.
+[22:05:16] USUARIO: Dime en una frase corta si ya estás listo y qué temperatura tiene el teléfono.

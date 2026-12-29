@@ -1,0 +1,11 @@
+#!/data/data/com.termux/files/usr/bin/bash
+pkill -9 -f python 2>/dev/null
+pkill -9 mpv 2>/dev/null
+pkill -9 parec 2>/dev/null
+pulseaudio -k 2>/dev/null
+sleep 0.5
+termux-wake-lock
+bash ~/agente/rick.sh
+pkill -9 parec 2>/dev/null
+pulseaudio -k 2>/dev/null
+termux-wake-unlock

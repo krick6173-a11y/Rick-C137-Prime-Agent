@@ -1,0 +1,1 @@
+pip install duckduckgo-search ~ $ cp ~/agente/cerebro.py ~/agente/respaldos/bueno/cerebro_fusion_ok.py && cp ~/agente/agentes.py ~/agente/respaldos/bueno/agentes_ok.py
