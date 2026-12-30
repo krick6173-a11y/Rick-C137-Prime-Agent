@@ -10,13 +10,13 @@ BTN_PARAR = "bash /data/data/com.termux/files/home/agente/parar.sh"
 BTN_FIN = "bash /data/data/com.termux/files/home/agente/parar_sesion.sh"
 
 # Escucha adaptable: no hay tiempo fijo.
-# - Espera hasta 10 s a que empieces a hablar.
+# - Espera hasta 20 s a que empieces a hablar.
 # - Mientras hablas sigue grabando, hables mucho o poco (tope de seguridad: 5 min).
 # - Si te callas, cuenta 1, 2, 3 en la notificacion y corta al llegar a 3.
-ESPERA_INICIO = 10.0
+ESPERA_INICIO = 20.0
 SILENCIO_FIN = 3.0
 MAX_SEG = 300.0
-MIN_BYTES = 3000
+MIN_BYTES = 2000
 
 
 def notif(t, c, boton=None, accion=None, boton2=None, accion2=None):
@@ -70,7 +70,7 @@ for f in (audio, flag, orden):
     except OSError:
         pass
 
-notif("🎙️ Rick te escucha...", "Habla normal. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
+notif("🎙️ Rick te escucha...", "HABLA AHORA. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
       "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
 subprocess.run(["termux-vibrate", "-d", "70"], stderr=subprocess.DEVNULL)
 
@@ -119,7 +119,7 @@ while True:
             # Primeros 0.4 s: mido el ruido del cuarto y fijo el umbral.
             if len(muestras) < 3 and ahora - t0 < 0.45:
                 muestras.append(nivel)
-                base = max(320.0, min(800.0, min(muestras) * 1.6 + 100.0))
+                base = max(200.0, min(600.0, min(muestras) * 1.3 + 80.0))
             elif nivel > base:
                 if not hablo:
                     notif("🎙️ Rick te escucha...", "Habla normal. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
