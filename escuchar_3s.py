@@ -70,7 +70,7 @@ for f in (audio, flag, orden):
     except OSError:
         pass
 
-notif("🎙️ Rick te escucha...", "HABLA AHORA. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
+notif("🎙️ Rick te escucha...", "Espera 1 segundo y luego HABLA. Si te callas cuento 1, 2, 3 y corto.",
       "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
 subprocess.run(["termux-vibrate", "-d", "70"], stderr=subprocess.DEVNULL)
 
@@ -116,20 +116,23 @@ while True:
             nuevo = nuevo[:-1]
         if len(nuevo) >= 320:
             nivel = rms(nuevo[-9600:])
-            # Primeros 0.4 s: mido el ruido del cuarto y fijo el umbral.
-            if len(muestras) < 3 and ahora - t0 < 0.45:
+            # Primeros 1.0 s: mido el ruido del cuarto y fijo el umbral.
+            if len(muestras) < 6 and ahora - t0 < 1.0:
                 muestras.append(nivel)
-                base = max(400.0, min(1200.0, min(muestras) * 2.0 + 200.0))
-            elif nivel > base * 1.15:
+                base = max(500.0, min(900.0, min(muestras) * 1.5 + 150.0))
+                log(f"[VOZ] calibrando base={base:.0f} nivel={nivel:.0f}")
+            elif nivel > base * 1.2:
                 if not hablo:
                     notif("🎙️ Rick te escucha...", "Habla normal. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
                           "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
+                    log("[VOZ] voz detectada")
                 hablo = True
                 ultimo_sonido = ahora
                 ultimo_aviso = 0
     if hablo:
         callado = ahora - ultimo_sonido
         if callado >= SILENCIO_FIN:
+            log(f"[VOZ] corte por silencio ({callado:.1f}s)")
             break
         if callado >= 0.3:
             cuenta = min(3, int(callado) + 1)
