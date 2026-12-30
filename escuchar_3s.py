@@ -119,8 +119,8 @@ while True:
             # Primeros 0.4 s: mido el ruido del cuarto y fijo el umbral.
             if len(muestras) < 3 and ahora - t0 < 0.45:
                 muestras.append(nivel)
-                base = max(200.0, min(600.0, min(muestras) * 1.3 + 80.0))
-            elif nivel > base:
+                base = max(400.0, min(1200.0, min(muestras) * 2.0 + 200.0))
+            elif nivel > base * 1.15:
                 if not hablo:
                     notif("🎙️ Rick te escucha...", "Habla normal. Si te callas cuento 1, 2, 3 y corto. FIN para cerrar.",
                           "✅ TERMINÉ", BTN_PARAR, "⏹ FIN", BTN_FIN)
